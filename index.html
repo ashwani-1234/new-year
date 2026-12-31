@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07050c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Happy New Year 2027, My Dear Baba</title>
+  <style>
+    :root {
+      --rose: #ff9eb5;
+      --rose-light: #ffd1dc;
+      --gold: #f5cf7b;
+      --bg-deep: #07050c;
+      --env-w: min(370px, 86vw, calc(48dvh * 1.53));
+      --env-h: calc(var(--env-w) * 0.65);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 25%, #1c1026 0%, #0b0612 52%, #040308 100%);
+      color: var(--rose);
+      font-family: 'Courier New', monospace;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding:
+        calc(16px + var(--safe-top))
+        calc(14px + var(--safe-right))
+        calc(16px + var(--safe-bottom))
+        calc(14px + var(--safe-left));
+      position: relative;
+    }
+
+    body.card-open {
+      overflow: hidden;
+      padding: 0;
+      background: #000000;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ================= ENVELOPE STAGE ================= */
+    .envelope-stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 3dvh, 24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .envelope-stage.fade-out {
+      opacity: 0;
+      transform: scale(0.92) translateY(18px);
+      pointer-events: none;
+    }
+
+    .envelope-stage.hidden {
+      display: none;
+    }
+
+    .pre-label {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0 8px;
+    }
+
+    .pre-tag {
+      font-size: clamp(0.64rem, 2.4vw, 0.76rem);
+      letter-spacing: clamp(2px, 0.9vw, 4px);
+      color: var(--gold);
+      text-transform: uppercase;
+      opacity: 0.92;
+    }
+
+    .pre-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.2rem, 5vw, 1.85rem);
+      color: #fff2f6;
+      font-weight: normal;
+      letter-spacing: 0.4px;
+      text-shadow: 0 0 22px rgba(255, 158, 181, 0.35);
+      line-height: 1.25;
+    }
+
+    .envelope-scene {
+      perspective: 1200px;
+      cursor: pointer;
+      outline: none;
+      padding: 14px 6px 6px;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .envelope-scene:focus-visible .envelope-wrap {
+      box-shadow: 0 0 0 2px var(--gold), 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: var(--env-w);
+      height: var(--env-h);
+      border-radius: 10px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.78),
+        0 0 42px rgba(255, 158, 181, 0.16);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+      transform-style: preserve-3d;
+    }
+
+    @media (hover: hover) {
+      .envelope-scene:hover .envelope-wrap {
+        transform: translateY(-6px);
+        box-shadow:
+          0 30px 70px rgba(0, 0, 0, 0.85),
+          0 0 54px rgba(255, 158, 181, 0.28);
+      }
+    }
+
+    .envelope-scene:active .envelope-wrap {
+      transform: scale(0.98);
+    }
+
+    .envelope-wrap.opening {
+      transform: translateY(14px);
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: linear-gradient(155deg, #2a1328 0%, #190b1a 60%, #120714 100%);
+      border: 1px solid rgba(245, 207, 123, 0.32);
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .env-back::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 6px;
+      border: 1px dashed rgba(245, 207, 123, 0.18);
+      pointer-events: none;
+    }
+
+    .env-letter-preview {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 8%;
+      bottom: 8%;
+      background: linear-gradient(180deg, #0d0911 0%, #160d1c 100%);
+      border: 1px solid rgba(255, 158, 181, 0.55);
+      border-radius: 8px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.26s, box-shadow 0.85s ease 0.26s;
+    }
+
+    .env-letter-preview .preview-year {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.15rem, 4.5vw, 1.7rem);
+      color: var(--gold);
+      letter-spacing: 3px;
+      margin-bottom: 4px;
+    }
+
+    .env-letter-preview .preview-sub {
+      font-size: clamp(0.64rem, 2.4vw, 0.74rem);
+      color: var(--rose-light);
+      letter-spacing: 1.2px;
+      line-height: 1.45;
+    }
+
+    .envelope-wrap.opening .env-letter-preview {
+      transform: translateY(-62%);
+      box-shadow: 0 12px 35px rgba(255, 158, 181, 0.28);
+    }
+
+    .env-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: 10px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .fold-left,
+    .fold-right,
+    .fold-bottom {
+      position: absolute;
+      inset: 0;
+    }
+
+    .fold-left {
+      background: linear-gradient(135deg, #3a1936 0%, #261025 100%);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+    }
+
+    .fold-right {
+      background: linear-gradient(225deg, #361732 0%, #230e22 100%);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+    }
+
+    .fold-bottom {
+      background: linear-gradient(180deg, #431c3d 0%, #2b1129 100%);
+      clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+      filter: drop-shadow(0 -3px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    .env-seams {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .recipient-badge {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 9%;
+      text-align: center;
+      z-index: 4;
+      pointer-events: none;
+      padding: 0 12px;
+    }
+
+    .recipient-to {
+      font-size: clamp(0.54rem, 1.8vw, 0.62rem);
+      letter-spacing: 3px;
+      color: var(--gold);
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+
+    .recipient-name {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: clamp(0.84rem, 3.2vw, 1.12rem);
+      color: #ffe6ed;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .env-flap {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+
+    .envelope-wrap.opening .env-flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-wrap.flap-behind .env-flap {
+      z-index: 1;
+    }
+
+    .flap-front {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #53224a 0%, #381634 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      backface-visibility: hidden;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.45));
+    }
+
+    .flap-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #271125 0%, #391936 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      transform: rotateX(180deg);
+      backface-visibility: hidden;
+    }
+
+    .flap-trim {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+    }
+
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(54px, 15vw, 66px);
+      height: clamp(54px, 15vw, 66px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ff85a2 0%, #c93860 48%, #7a1735 100%);
+      border: 2px solid rgba(245, 207, 123, 0.85);
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.6),
+        inset 0 2px 5px rgba(255, 224, 232, 0.55),
+        inset 0 -3px 6px rgba(70, 5, 25, 0.7),
+        0 0 22px rgba(255, 158, 181, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      animation: sealPulse 2.4s ease-in-out infinite;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .wax-seal::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 207, 123, 0.5);
+    }
+
+    .wax-seal span {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: bold;
+      font-size: clamp(0.78rem, 2.6vw, 0.92rem);
+      letter-spacing: 1px;
+      color: #fff3d6;
+      text-shadow: 0 1px 3px rgba(70, 8, 28, 0.9);
+      line-height: 1;
+    }
+
+    .wax-seal small {
+      font-size: clamp(0.46rem, 1.5vw, 0.52rem);
+      color: #ffe3eb;
+      margin-top: 2px;
+      letter-spacing: 1px;
+    }
+
+    .envelope-wrap.opening .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.35);
+      animation: none;
+    }
+
+    @keyframes sealPulse {
+      0%, 100% {
+        box-shadow:
+          0 6px 18px rgba(0, 0, 0, 0.6),
+          inset 0 2px 5px rgba(255, 224, 232, 0.55),
+          0 0 18px rgba(255, 158, 181, 0.4);
+      }
+      50% {
+        box-shadow:
+          0 6px 22px rgba(0, 0, 0, 0.65),
+          inset 0 2px 5px rgba(255, 224, 232, 0.7),
+          0 0 32px rgba(245, 207, 123, 0.7);
+      }
+    }
+
+    .open-hint {
+      background: rgba(255, 158, 181, 0.1);
+      color: var(--rose-light);
+      border: 1px solid rgba(255, 158, 181, 0.5);
+      padding: 12px 22px;
+      min-height: 44px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: clamp(0.78rem, 3vw, 0.88rem);
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.25s ease;
+      max-width: 92vw;
+    }
+
+    .open-hint:hover,
+    .open-hint:active {
+      background: var(--rose);
+      color: #0b0612;
+      box-shadow: 0 0 24px rgba(255, 158, 181, 0.45);
+    }
+
+    /* ================= FULL-SCREEN OPENED PHOTO STAGE ================= */
+    .card-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 10;
+      background: #000000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .card-stage.visible {
+      display: flex;
+    }
+
+    .card-stage.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Background fireworks stay visible above pure black canvas backdrop */
+    body.card-open #bgCanvas {
+      z-index: 11;
+    }
+
+    .fs-header {
+      position: relative;
+      z-index: 12;
+      width: 100%;
+      padding:
+        calc(10px + var(--safe-top))
+        calc(14px + var(--safe-right))
+        6px
+        calc(14px + var(--safe-left));
+      text-align: center;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.45) 75%, transparent 100%);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      flex-shrink: 0;
+    }
+
+    .card-kicker {
+      font-size: clamp(0.6rem, 2.2vw, 0.72rem);
+      letter-spacing: clamp(1.8px, 0.7vw, 3.2px);
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: clamp(0.88rem, 3.5vw, 1.2rem);
+      letter-spacing: clamp(0.8px, 0.4vw, 1.8px);
+      font-weight: normal;
+      color: var(--rose);
+      text-shadow: 0 0 18px rgba(255, 158, 181, 0.35);
+      line-height: 1.3;
+    }
+
+    .wish-note {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: clamp(0.76rem, 2.6vw, 0.94rem);
+      color: #f4d8e0;
+      max-width: 560px;
+      margin: 4px auto 0;
+      line-height: 1.4;
+      opacity: 0.9;
+    }
+
+    /* Full-screen flexible photo container */
+    .photo-viewport {
+      position: relative;
+      z-index: 12;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px calc(6px + var(--safe-right)) 4px calc(6px + var(--safe-left));
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    canvas#c {
+      background: #000000;
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: 100%;
+      object-fit: contain;
+      box-shadow: 0 0 40px rgba(255, 158, 181, 0.16);
+      border-radius: 4px;
+      transition: transform 0.35s ease;
+    }
+
+    /* Bottom floating controls */
+    .fs-footer {
+      position: relative;
+      z-index: 12;
+      width: 100%;
+      padding:
+        8px
+        calc(10px + var(--safe-right))
+        calc(12px + var(--safe-bottom))
+        calc(10px + var(--safe-left));
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 75%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      flex-shrink: 0;
+    }
+
+    .tap-tip {
+      font-size: 0.66rem;
+      color: rgba(255, 209, 220, 0.6);
+      letter-spacing: 0.6px;
+      text-align: center;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    button.ctrl-btn {
+      background: rgba(18, 11, 23, 0.88);
+      color: var(--rose);
+      border: 1px solid rgba(255, 158, 181, 0.65);
+      padding: 8px 13px;
+      min-height: 38px;
+      border-radius: 999px;
+      font-family: inherit;
+      cursor: pointer;
+      font-size: clamp(0.73rem, 2.6vw, 0.82rem);
+      touch-action: manipulation;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    button.ctrl-btn:hover,
+    button.ctrl-btn:active {
+      background: var(--rose);
+      color: #000000;
+      box-shadow: 0 0 16px rgba(255, 158, 181, 0.4);
+    }
+
+    button.ctrl-btn.gold-btn {
+      color: var(--gold);
+      border-color: rgba(245, 207, 123, 0.6);
+    }
+
+    button.ctrl-btn.gold-btn:hover,
+    button.ctrl-btn.gold-btn:active {
+      background: var(--gold);
+      color: #090510;
+      box-shadow: 0 0 16px rgba(245, 207, 123, 0.45);
+    }
+
+    /* ================= PURE IMMERSIVE FULL-SCREEN PHOTO MODE ================= */
+    .card-stage.immersive .fs-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      opacity: 0;
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+
+    .card-stage.immersive .fs-footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      opacity: 0;
+      transform: translateY(100%);
+      pointer-events: none;
+    }
+
+    .card-stage.immersive .photo-viewport {
+      position: fixed;
+      inset: 0;
+      padding:
+        var(--safe-top)
+        var(--safe-right)
+        var(--safe-bottom)
+        var(--safe-left);
+    }
+
+    .immersive-pill {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      right: calc(12px + var(--safe-right));
+      z-index: 20;
+      background: rgba(12, 7, 18, 0.65);
+      color: var(--rose-light);
+      border: 1px solid rgba(255, 158, 181, 0.45);
+      border-radius: 999px;
+      padding: 8px 14px;
+      min-height: 38px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .card-stage.immersive .immersive-pill {
+      opacity: 0.85;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .immersive-pill:hover,
+    .immersive-pill:active {
+      opacity: 1;
+      background: var(--rose);
+      color: #000;
+    }
+
+    /* Landscape phones / short viewports */
+    @media (max-height: 540px) {
+      .wish-note {
+        display: none;
+      }
+      .fs-header {
+        padding-top: calc(6px + var(--safe-top));
+        padding-bottom: 2px;
+      }
+      .card-kicker {
+        display: none;
+      }
+      .tap-tip {
+        display: none;
+      }
+      button.ctrl-btn {
+        min-height: 32px;
+        padding: 5px 10px;
+      }
+    }
+
+    /* Very narrow phones (<= 380px) */
+    @media (max-width: 380px) {
+      .controls {
+        gap: 6px;
+      }
+      button.ctrl-btn {
+        padding: 7px 10px;
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- CLOSED ENVELOPE VIEW -->
+  <section class="envelope-stage" id="envelopeStage" aria-label="New Year 2027 Envelope">
+    <div class="pre-label">
+      <div class="pre-tag">✨ Happy New Year 2027 ✨</div>
+      <h2 class="pre-title">A Special Wish Awaits Inside</h2>
+    </div>
+
+    <div class="envelope-scene" id="envelopeTrigger" role="button" tabindex="0" aria-label="Open New Year 2027 envelope for Baba">
+      <div class="envelope-wrap" id="envelopeWrap">
+        <div class="env-back"></div>
+
+        <div class="env-letter-preview">
+          <div class="preview-year">2027</div>
+          <div class="preview-sub">Happy New Year,<br />My Dear Baba (Shraddha) ✨</div>
+        </div>
+
+        <div class="env-pocket">
+          <div class="fold-left"></div>
+          <div class="fold-right"></div>
+          <div class="fold-bottom"></div>
+          <svg class="env-seams" viewBox="0 0 100 65" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points="0,65 50,29.25 100,65" fill="none" stroke="rgba(245,207,123,0.45)" stroke-width="0.45" />
+            <line x1="0" y1="0" x2="48" y2="31" stroke="rgba(255,158,181,0.18)" stroke-width="0.35" />
+            <line x1="100" y1="0" x2="52" y2="31" stroke="rgba(255,158,181,0.18)" stroke-width="0.35" />
+          </svg>
+        </div>
+
+        <div class="recipient-badge">
+          <div class="recipient-to">For</div>
+          <div class="recipient-name">My Dear Baba (Shraddha)</div>
+        </div>
+
+        <div class="env-flap">
+          <div class="flap-front"></div>
+          <svg class="flap-trim" viewBox="0 0 100 65" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points="0,0 50,36.4 100,0" fill="none" stroke="rgba(245,207,123,0.55)" stroke-width="0.55" />
+          </svg>
+          <div class="flap-back"></div>
+        </div>
+
+        <div class="wax-seal" aria-hidden="true">
+          <span>2027</span>
+          <small>OPEN</small>
+        </div>
+      </div>
+    </div>
+
+    <button class="open-hint" id="openBtn" type="button">✉️ Tap to Open Your New Year Wish</button>
+  </section>
+
+  <!-- FULL-SCREEN OPENED GREETING CARD VIEW -->
+  <main class="card-stage" id="cardStage" aria-live="polite">
+    <button class="immersive-pill" id="showControlsBtn" type="button" aria-label="Show controls">☰ Controls</button>
+
+    <header class="fs-header">
+      <div class="card-kicker">🎆 Wishing You Joy, Peace &amp; Light in 2027 🎆</div>
+      <h1>✨ Happy New Year 2027, My Dear Baba (Shraddha) ✨</h1>
+      <p class="wish-note">May this new year bring you endless smiles, good health, warm moments, and everything your heart wishes for.</p>
+    </header>
+
+    <div class="photo-viewport" id="photoViewport" title="Tap photo to toggle pure full screen">
+      <canvas id="c"></canvas>
+    </div>
+
+    <footer class="fs-footer">
+      <div class="tap-tip">Tap the photo anytime to hide/show controls</div>
+      <div class="controls">
+        <button class="ctrl-btn" type="button" onclick="startLoop(55)">🐢 Slow</button>
+        <button class="ctrl-btn" type="button" onclick="startLoop(30)">↻ Replay</button>
+        <button class="ctrl-btn" type="button" onclick="startLoop(8)">⚡ Fast</button>
+        <button class="ctrl-btn gold-btn" type="button" onclick="launchCelebration()">🎆 Fireworks</button>
+        <button class="ctrl-btn gold-btn" type="button" id="fsToggleBtn" onclick="togglePureFullScreen()">⛶ Full Screen</button>
+        <button class="ctrl-btn gold-btn" type="button" onclick="closeEnvelope()">✉️ Close</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // ================= BACKGROUND STARS & FIREWORKS =================
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let stars = [];
+    let sparks = [];
+
+    function resizeBg() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      bgCanvas.width = Math.floor(w * dpr);
+      bgCanvas.height = Math.floor(h * dpr);
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const starCount = w < 500 ? 45 : 70;
+      stars = Array.from({ length: starCount }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.4 + 0.4,
+        alpha: Math.random() * 0.55 + 0.18,
+        speed: Math.random() * 0.014 + 0.004,
+        phase: Math.random() * Math.PI * 2,
+        color: Math.random() > 0.45 ? '#ffd1dc' : '#f5cf7b'
+      }));
+    }
+
+    function spawnFirework(x, y) {
+      const palette = ['#ff9eb5', '#ffd1dc', '#f5cf7b', '#fff4d6', '#ff6f98'];
+      const count = window.innerWidth < 500 ? 32 : 44;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = Math.random() * 3.6 + 1.3;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.6,
+          life: 1,
+          decay: Math.random() * 0.014 + 0.011,
+          size: Math.random() * 2.3 + 1.1,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    }
+
+    function launchCelebration() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      spawnFirework(w * 0.24, h * 0.24);
+      setTimeout(() => spawnFirework(w * 0.76, h * 0.22), 180);
+      setTimeout(() => spawnFirework(w * 0.5, h * 0.16), 380);
+      setTimeout(() => spawnFirework(w * 0.32, h * 0.34), 620);
+      setTimeout(() => spawnFirework(w * 0.7, h * 0.32), 820);
+    }
+
+    function animateBg(time) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      bgCtx.clearRect(0, 0, w, h);
+
+      // Show twinkling stars on closed envelope; keep opened photo super clean with fireworks only
+      if (!document.body.classList.contains('card-open')) {
+        for (const s of stars) {
+          const twinkle = s.alpha + Math.sin(time * s.speed + s.phase) * 0.25;
+          bgCtx.globalAlpha = Math.max(0.08, Math.min(0.9, twinkle));
+          bgCtx.fillStyle = s.color;
+          bgCtx.beginPath();
+          bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045;
+        p.vx *= 0.985;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        bgCtx.globalAlpha = p.life;
+        bgCtx.fillStyle = p.color;
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+
+      bgCtx.globalAlpha = 1;
+      requestAnimationFrame(animateBg);
+    }
+
+    resizeBg();
+    window.addEventListener('resize', resizeBg);
+    window.addEventListener('orientationchange', () => setTimeout(resizeBg, 150));
+    requestAnimationFrame(animateBg);
+
+    // ================= FULLSCREEN HELPERS =================
+    function enterNativeFullscreen() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req) {
+        try {
+          const res = req.call(el);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    function exitNativeFullscreen() {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (exit && (document.fullscreenElement || document.webkitFullscreenElement)) {
+        try {
+          const res = exit.call(document);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    // ================= ENVELOPE & FULL-SCREEN PHOTO INTERACTION =================
+    const envelopeStage = document.getElementById('envelopeStage');
+    const envelopeWrap = document.getElementById('envelopeWrap');
+    const envelopeTrigger = document.getElementById('envelopeTrigger');
+    const openBtn = document.getElementById('openBtn');
+    const cardStage = document.getElementById('cardStage');
+    const photoViewport = document.getElementById('photoViewport');
+    const showControlsBtn = document.getElementById('showControlsBtn');
+    let isTransitioning = false;
+
+    function openEnvelope() {
+      if (isTransitioning) return;
+      isTransitioning = true;
+
+      // Request native browser fullscreen right inside the user tap gesture
+      enterNativeFullscreen();
+
+      envelopeWrap.classList.add('opening');
+      setTimeout(() => {
+        envelopeWrap.classList.add('flap-behind');
+        launchCelebration();
+      }, 280);
+
+      setTimeout(() => {
+        envelopeStage.classList.add('fade-out');
+      }, 1000);
+
+      setTimeout(() => {
+        envelopeStage.classList.add('hidden');
+        document.body.classList.add('card-open');
+        cardStage.classList.remove('immersive');
+        cardStage.classList.add('visible');
+        requestAnimationFrame(() => {
+          cardStage.classList.add('show');
+        });
+        startLoop(35);
+        isTransitioning = false;
+      }, 1520);
+    }
+
+    function closeEnvelope() {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      if (timer) clearInterval(timer);
+
+      exitNativeFullscreen();
+      cardStage.classList.remove('show', 'immersive');
+      setTimeout(() => {
+        cardStage.classList.remove('visible');
+        document.body.classList.remove('card-open');
+        envelopeWrap.classList.remove('opening', 'flap-behind');
+        envelopeStage.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          envelopeStage.classList.remove('fade-out');
+        });
+        isTransitioning = false;
+      }, 500);
+    }
+
+    function togglePureFullScreen() {
+      const enteringImmersive = !cardStage.classList.contains('immersive');
+      cardStage.classList.toggle('immersive', enteringImmersive);
+      if (enteringImmersive && !(document.fullscreenElement || document.webkitFullscreenElement)) {
+        enterNativeFullscreen();
+      }
+    }
+
+    envelopeTrigger.addEventListener('click', openEnvelope);
+    openBtn.addEventListener('click', openEnvelope);
+    envelopeTrigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    photoViewport.addEventListener('click', togglePureFullScreen);
+    showControlsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cardStage.classList.remove('immersive');
+    });
+
+    // ================= ORIGINAL PORTRAIT ANIMATION (RETINA-SHARP) =================
+    const COLS = 88;
+    const ROWS = 78;
+    const PIXELS = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,2,4,0,7,9,0,11,12,0,15,16,0,15,16,0,20,20,7,20,20,7,24,22,16,27,25,20,31,30,24,34,31,25,27,25,22,29,27,24,27,25,22,27,25,22,30,29,25,30,29,25,29,27,24,29,27,24,25,24,21,24,22,20,15,12,10,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,2,0,16,15,0,17,17,0,24,25,0,16,17,0,17,20,0,20,24,0,27,27,0,30,31,0,17,20,0,24,25,0,29,22,0,30,24,0,29,27,0,24,25,0,20,21,0,40,40,0,48,48,7,41,41,0,35,36,0,43,44,0,41,41,0,43,41,0,41,38,2,44,41,5,46,43,7,49,49,11,55,54,21,66,63,30,64,63,30,64,68,34,70,73,44,79,80,55,84,82,61,84,82,61,84,87,64,93,93,74,102,100,94,112,109,103,116,114,112,119,117,114,132,128,130,136,133,138,139,136,141,141,138,142,142,139,143,146,142,151,146,142,151,146,142,151,142,139,147,142,139,147,133,130,138,99,95,100,114,112,116,113,113,116,113,113,116,113,113,113,107,107,107,102,102,102,84,84,84,66,66,66,44,44,44,24,24,24,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,7,7,0,27,29,0,41,43,0,41,41,0,36,36,0,35,35,0,21,21,0,25,25,0,43,38,0,48,43,0,49,41,0,35,30,0,50,46,0,40,35,0,41,36,0,41,36,0,36,34,0,34,30,0,50,48,0,54,48,2,56,55,11,44,43,0,49,48,0,49,43,0,56,50,11,50,48,9,46,43,7,66,63,30,79,75,43,82,79,46,84,74,46,83,73,44,82,77,48,92,87,56,94,93,64,94,92,68,97,94,74,102,99,80,114,109,99,128,123,109,130,128,126,126,123,121,128,126,130,151,147,152,152,148,153,156,153,161,153,152,160,152,151,158,158,156,165,162,161,169,166,165,172,165,162,171,162,161,169,161,160,167,156,155,162,141,139,147,152,151,158,153,153,156,152,152,155,151,151,153,146,143,152,143,142,151,141,139,147,134,134,138,126,126,128,117,117,121,92,92,92,74,74,70,50,51,43,20,20,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,9,0,24,17,0,24,22,0,22,22,0,38,38,0,41,41,0,43,43,0,43,43,0,44,44,0,41,41,0,48,43,0,40,35,0,38,34,0,50,43,0,48,40,0,44,36,0,41,34,0,46,38,0,48,38,0,48,38,0,48,36,0,48,40,0,54,46,1,55,48,2,56,49,4,55,49,4,58,51,12,66,56,22,75,70,44,83,82,54,79,74,60,122,119,100,136,132,123,136,134,127,142,136,134,142,136,134,136,130,126,139,133,128,138,136,130,138,136,133,143,143,147,146,146,148,148,148,152,148,148,152,151,147,152,152,148,153,155,152,156,160,156,161,162,161,171,160,158,167,138,136,146,146,143,153,165,161,178,169,166,182,171,169,181,169,167,180,166,162,180,162,161,173,153,152,161,132,130,139,152,151,160,153,152,161,155,153,166,156,155,165,151,148,156,148,147,155,148,147,155,147,146,153,141,139,147,138,136,143,132,132,134,128,128,132,108,107,103,74,73,64,43,36,20,21,11,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,16,0,35,27,0,34,27,0,34,27,0,40,34,0,22,20,0,38,35,0,50,46,0,51,48,0,40,40,0,40,40,0,46,41,0,48,43,0,31,27,0,46,41,0,46,38,0,43,35,0,56,49,0,43,35,0,60,51,2,50,41,0,44,34,0,50,40,0,69,61,16,63,54,12,58,51,12,60,54,11,75,66,31,92,79,58,108,102,88,119,114,103,114,109,102,97,92,93,142,136,138,151,147,152,156,153,158,162,155,161,162,155,161,162,155,166,162,155,166,160,155,166,160,158,167,161,158,175,160,156,173,161,158,175,165,161,178,169,166,182,171,167,185,167,165,181,166,162,180,162,161,173,165,162,175,165,162,175,162,161,173,167,165,181,171,167,185,169,166,182,169,166,182,166,162,180,162,160,176,156,153,171,134,133,146,156,155,165,158,156,169,156,155,167,156,155,165,153,152,161,152,151,160,152,151,158,151,148,156,146,146,148,142,142,146,141,141,143,134,134,134,134,128,127,112,105,100,84,74,58,51,43,17,31,24,0,9,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24,22,0,35,30,0,36,30,0,29,22,0,35,29,0,27,21,0,36,34,0,41,38,0,46,41,0,40,40,0,43,43,0,49,44,0,48,43,0,41,36,0,40,40,0,40,40,0,51,48,0,49,41,0,48,40,0,56,49,4,49,41,0,56,46,2,58,48,2,64,56,11,68,58,21,69,63,24,74,73,41,84,80,50,99,94,70,112,112,99,128,122,117,133,130,132,130,127,132,107,103,108,151,147,155,158,156,165,161,160,167,165,162,171,165,162,172,166,166,181,167,167,182,167,167,182,169,169,185,171,167,185,171,167,185,172,169,186,173,171,187,172,172,187,172,172,187,171,171,186,171,171,186,167,165,181,169,166,182,169,166,182,169,169,185,171,171,186,171,171,186,171,171,186,171,171,186,169,169,185,165,161,178,153,151,167,134,133,146,160,158,167,161,160,169,162,161,171,158,156,166,155,153,162,155,153,162,155,153,162,155,153,161,148,147,155,146,146,148,146,146,148,141,141,143,141,133,139,128,119,126,108,94,95,69,55,41,43,29,2,27,15,0,17,9,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,64,55,17,63,54,12,58,50,4,54,46,0,48,41,0,40,34,0,46,40,0,38,34,0,41,36,0,48,43,0,48,48,0,40,40,0,44,40,0,31,31,0,41,41,0,40,40,0,50,46,0,46,41,0,54,49,1,54,46,0,60,51,7,56,50,9,54,48,5,74,68,29,82,74,43,79,74,44,88,89,64,95,95,77,114,109,95,127,126,119,134,133,130,141,138,139,130,127,132,97,97,100,155,153,161,160,161,167,162,165,172,167,167,182,171,171,186,171,171,186,173,173,189,178,178,194,176,176,192,178,178,194,178,178,194,178,178,194,180,180,195,178,178,194,178,178,194,176,176,192,180,180,195,178,178,194,176,176,192,173,173,189,173,173,189,173,173,189,173,173,189,173,173,189,172,172,187,169,169,185,165,161,178,153,151,167,121,119,132,158,156,166,162,161,171,160,158,167,156,155,165,156,155,165,156,155,167,155,153,162,153,152,160,151,148,156,146,143,152,146,143,152,143,142,151,141,141,143,134,132,136,117,112,109,87,75,66,54,43,15,34,24,0,24,15,0,17,9,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,46,38,0,41,34,0,43,36,0,43,36,0,54,46,0,48,41,0,43,36,0,46,43,0,30,25,0,51,49,0,31,31,0,35,35,0,36,31,0,36,36,0,43,43,0,44,44,0,48,43,0,54,49,0,46,41,0,61,54,4,58,50,4,56,55,11,64,61,22,70,68,35,82,77,50,88,83,60,102,95,82,114,109,95,122,116,112,133,132,128,142,139,141,148,146,147,139,136,138,97,97,100,156,155,162,162,162,175,166,166,178,171,171,186,172,172,187,175,175,191,180,180,195,182,182,199,185,185,200,187,187,204,186,186,201,182,182,199,181,181,197,185,185,200,186,186,201,185,185,200,185,185,204,182,182,201,181,181,200,176,176,192,175,175,191,175,175,191,175,175,191,172,172,187,171,171,186,167,167,182,167,165,181,161,158,175,122,121,133,162,161,171,162,161,171,158,156,166,156,155,165,156,155,165,156,155,167,155,153,162,153,152,160,151,148,156,147,146,153,146,143,152,146,143,152,141,139,147,136,133,138,126,119,114,97,89,80,64,54,29,35,24,0,29,15,0,20,5,0,10,0,0,7,0,0,1,0,0,0,0,0,0,0,0,40,34,0,50,44,0,54,48,0,38,31,0,49,41,0,38,31,0,43,36,0,38,31,0,48,41,0,40,34,0,48,41,0,54,49,0,46,41,0,50,46,0,41,36,0,41,40,0,44,43,0,49,48,1,54,48,2,60,51,7,69,60,20,56,48,7,66,63,24,79,75,40,83,74,49,93,89,66,105,100,87,119,114,103,127,121,116,134,132,133,143,141,148,153,151,155,141,138,142,97,97,100,158,156,165,166,166,178,171,171,186,173,173,189,176,176,192,181,181,197,187,187,204,189,189,205,186,186,201,187,187,206,192,192,211,192,192,211,192,192,211,199,197,219,192,192,211,191,191,210,191,191,210,185,185,204,181,181,200,178,178,197,176,176,192,175,175,191,175,175,191,173,173,189,171,171,186,169,169,185,171,167,185,158,155,172,122,121,133,162,161,171,162,161,171,156,155,165,153,152,161,153,152,161,155,153,162,155,153,162,153,152,161,153,152,161,152,151,160,151,148,156,147,146,153,141,141,143,134,132,136,130,123,122,107,99,93,74,61,44,41,29,0,29,12,0,25,9,0,22,5,0,15,1,0,12,2,0,1,0,0,0,0,0,66,58,12,70,61,21,64,55,17,51,44,0,48,40,0,38,31,0,43,36,0,36,30,0,43,36,0,46,40,0,50,43,0,50,43,0,49,41,0,49,44,0,41,40,0,48,46,0,49,43,0,55,54,7,69,63,17,60,50,10,66,56,20,66,56,20,70,61,24,87,79,48,87,82,55,103,97,79,114,109,95,121,116,108,132,126,123,139,136,138,148,146,153,152,148,153,142,139,143,97,95,103,158,156,165,167,167,180,173,173,189,181,181,197,181,181,197,189,186,204,195,192,210,192,189,206,178,175,192,185,181,199,189,189,205,189,192,211,191,191,210,195,195,214,194,194,212,195,195,214,195,194,215,192,191,212,182,182,201,182,182,201,182,182,201,180,180,199,175,175,191,171,171,186,172,172,187,169,169,185,169,166,182,156,153,171,123,122,134,162,161,171,162,161,171,155,153,162,153,152,161,153,152,161,153,152,161,155,153,162,153,152,161,153,152,161,152,151,160,148,147,155,142,141,148,136,136,139,132,128,130,123,117,116,108,100,95,83,69,55,44,31,0,30,20,0,25,10,0,17,7,0,17,5,0,12,5,0,11,0,0,4,0,0,79,68,38,69,58,29,77,68,34,60,50,10,55,48,1,40,34,0,41,35,0,50,44,0,46,38,0,44,36,0,54,46,0,51,44,0,48,40,0,51,44,0,48,40,0,46,38,0,56,49,4,55,48,2,60,50,10,58,49,11,66,56,20,69,60,25,77,66,36,87,79,49,92,84,66,107,100,82,114,109,99,121,116,108,134,128,127,139,136,138,142,139,141,139,136,138,141,134,136,92,89,97,139,141,147,152,152,165,155,156,165,155,156,165,151,152,160,156,153,158,139,136,138,128,126,127,139,136,138,147,146,142,151,148,146,160,160,162,178,176,186,189,189,208,187,191,210,191,191,210,194,194,212,191,189,211,189,187,210,187,186,208,186,186,205,182,182,201,178,178,197,172,172,187,172,172,187,171,171,186,169,169,185,153,153,166,126,123,136,162,161,171,162,161,171,155,153,162,155,153,162,153,152,161,155,153,162,155,153,162,153,152,161,153,152,161,151,148,156,146,143,152,142,141,148,139,138,134,130,128,122,119,117,112,108,100,95,92,79,61,48,35,2,36,21,0,30,20,0,21,10,0,21,9,0,17,7,0,16,2,0,16,1,0,74,63,34,73,61,31,63,54,20,56,48,10,51,43,2,41,35,0,43,36,0,51,46,0,55,48,1,50,43,0,46,38,0,54,46,0,49,41,0,50,43,0,49,41,0,48,40,0,54,46,0,50,43,0,56,48,7,61,51,15,74,64,30,75,68,36,80,73,43,88,79,54,97,93,69,105,99,80,113,108,97,123,119,112,132,126,121,132,126,121,128,127,123,127,126,122,121,119,116,89,88,84,113,109,112,119,119,116,119,119,116,126,123,117,122,121,114,126,123,121,112,109,107,107,102,94,100,95,84,103,103,92,112,112,99,128,127,119,147,146,142,148,147,155,171,167,185,178,178,197,182,182,201,186,186,205,189,187,210,187,186,208,180,178,200,180,180,199,175,175,194,172,172,187,171,171,186,169,169,185,169,169,185,158,158,171,132,130,142,162,161,171,161,160,169,160,158,167,156,155,165,155,153,162,156,155,165,158,156,169,155,153,161,153,152,160,147,146,153,146,143,152,142,141,148,136,136,133,128,127,121,117,116,109,102,102,89,82,77,50,50,41,7,43,27,0,30,15,0,27,16,0,27,15,0,21,9,0,22,9,0,17,4,0,77,66,36,66,55,25,60,50,12,58,49,11,48,40,0,36,30,0,46,40,0,48,41,0,49,41,0,50,43,0,54,46,1,50,43,0,55,48,1,54,46,0,50,43,0,48,40,0,54,46,0,50,43,0,54,44,4,66,56,20,75,66,31,80,73,38,87,83,50,82,77,50,102,97,74,105,99,82,112,107,95,117,113,105,123,117,113,130,123,119,130,123,119,130,123,119,122,116,112,102,95,94,128,122,121,132,132,128,134,134,134,138,138,138,138,138,138,134,134,138,130,130,130,127,126,117,116,114,108,112,107,95,107,102,92,102,97,87,107,102,92,108,103,95,109,108,100,139,138,134,167,166,175,172,172,185,180,180,195,182,182,199,178,178,194,175,175,191,173,173,189,173,173,189,172,172,187,171,171,186,167,167,182,165,165,180,143,143,156,162,161,171,162,161,171,161,160,169,158,156,166,158,156,166,158,156,169,158,156,169,155,153,161,147,146,153,146,146,148,142,142,146,139,139,142,133,133,133,123,122,116,114,114,102,105,100,89,87,77,51,48,38,1,41,34,0,27,20,0,30,20,0,27,10,0,29,11,0,25,11,0,22,9,0,66,56,22,56,48,12,56,48,7,48,41,0,43,36,0,49,41,0,48,40,0,50,43,0,63,55,10,54,46,1,60,51,7,56,49,4,51,44,0,49,41,0,51,44,0,51,44,0,55,48,2,48,40,0,54,44,4,66,55,25,82,70,43,88,75,55,95,87,68,87,77,58,105,99,80,105,100,87,105,100,87,112,107,93,114,109,95,116,112,97,122,116,112,123,117,113,123,117,113,103,97,93,130,123,122,134,134,132,138,138,141,138,138,141,138,138,141,139,139,142,138,138,138,138,138,134,132,130,127,128,122,121,121,114,109,119,113,108,114,108,103,108,103,89,102,99,80,99,100,79,100,99,92,155,152,156,169,167,175,171,171,182,171,171,186,171,171,186,171,171,186,171,171,186,169,169,187,167,167,186,166,166,178,160,160,172,148,148,161,162,161,171,165,162,172,162,161,171,160,158,167,156,155,165,156,155,167,156,155,167,153,152,160,148,147,155,147,146,153,148,147,155,139,138,146,130,130,127,122,121,114,109,105,97,97,93,82,75,70,44,46,38,0,29,21,0,35,24,0,31,21,0,29,11,0,31,15,0,30,11,0,24,5,0,54,44,7,60,50,12,49,41,0,44,38,0,36,30,0,55,48,0,55,48,1,56,49,4,55,48,2,60,51,7,66,58,12,60,51,7,54,46,1,49,41,0,51,44,0,55,48,2,60,50,10,51,43,2,61,51,11,73,61,31,92,80,51,95,87,64,108,99,80,93,87,68,103,97,79,107,100,87,102,97,83,108,103,89,112,107,93,117,113,99,123,119,108,126,121,113,128,122,117,105,99,97,128,122,117,133,134,127,134,134,134,142,142,146,147,147,151,146,146,148,148,148,148,142,142,139,141,139,136,133,132,128,123,122,116,122,116,112,122,116,112,123,117,113,121,114,109,103,103,92,105,105,93,107,107,92,126,127,119,156,158,161,166,167,175,166,166,181,166,166,178,169,169,185,171,171,186,171,171,189,167,167,182,161,161,176,148,148,161,161,160,169,165,162,172,162,161,171,161,160,169,160,158,167,156,155,165,156,155,167,155,153,162,151,148,156,143,142,151,139,138,146,138,138,141,130,128,126,119,117,112,112,107,95,99,95,77,61,56,27,30,24,0,29,22,0,35,25,0,38,27,0,36,21,0,36,20,0,40,21,0,25,7,0,64,55,17,64,55,17,56,49,4,58,50,5,54,46,0,56,49,2,49,41,0,55,48,2,56,49,4,58,50,5,50,43,0,51,44,0,63,55,10,51,44,0,56,49,4,63,55,10,64,55,17,69,60,22,61,51,15,75,66,31,88,77,48,99,95,73,119,114,103,116,113,94,92,84,66,108,102,84,108,103,93,103,99,84,97,94,75,95,93,74,92,88,69,88,88,69,97,97,79,88,83,69,112,107,95,117,113,102,127,122,114,134,128,127,142,136,134,128,127,123,109,108,105,122,122,126,146,146,146,141,141,141,134,134,134,134,128,123,130,123,119,122,116,112,123,119,112,117,113,105,113,108,97,102,102,87,112,107,95,127,126,119,151,151,151,160,158,166,162,162,175,166,166,181,169,169,187,169,169,187,165,165,180,158,158,171,151,151,162,165,162,172,165,162,172,165,162,172,162,161,171,161,160,169,160,158,167,158,156,166,155,153,162,148,147,155,148,147,155,142,141,148,138,138,138,132,130,127,117,117,105,107,102,88,88,84,61,48,44,5,31,25,0,24,16,0,40,29,0,40,29,0,46,30,0,55,38,7,48,29,4,31,12,0,63,54,16,60,50,10,64,56,11,64,56,11,54,44,4,43,35,0,51,44,0,61,54,9,50,43,0,56,49,2,61,54,7,48,40,0,49,41,0,55,48,1,64,56,11,69,60,20,66,56,20,70,61,24,73,63,25,82,74,43,79,70,41,102,99,75,108,103,95,122,117,109,105,99,84,105,99,82,112,107,99,108,103,93,107,99,89,97,92,74,95,92,77,93,93,74,94,94,75,84,82,63,107,100,87,109,105,92,122,117,109,132,126,123,146,139,138,146,136,136,138,128,128,134,128,127,133,127,122,113,107,102,112,109,107,133,132,123,130,128,121,126,119,114,127,121,116,122,116,112,123,119,108,114,109,99,117,113,102,116,114,107,138,136,133,148,146,151,160,158,166,165,165,176,167,167,182,167,167,182,166,166,181,158,158,171,152,153,161,165,162,172,162,161,171,165,162,172,162,161,171,161,160,169,160,158,167,160,158,167,155,153,161,153,152,160,152,151,158,142,141,148,136,136,136,126,127,119,116,116,103,103,100,82,77,75,44,41,41,0,31,25,0,31,24,0,60,49,5,49,36,1,69,51,24,60,43,15,44,25,1,29,10,0,68,58,21,69,63,24,64,58,20,60,50,12,56,48,7,51,44,0,55,48,2,61,51,11,54,46,0,56,49,2,56,49,2,61,54,9,54,46,1,44,36,0,68,58,17,68,58,24,66,56,22,75,66,29,75,66,31,82,74,43,89,80,55,109,107,88,123,119,112,128,122,117,126,121,113,103,97,83,127,119,113,123,116,109,121,113,107,119,112,102,109,105,94,102,99,80,93,89,70,75,74,46,69,66,30,61,58,20,55,51,16,74,69,40,89,84,58,89,80,61,107,100,83,119,113,99,133,128,121,130,123,119,122,121,113,113,113,100,114,114,102,127,121,116,127,121,116,126,119,114,123,117,113,122,117,109,128,123,113,132,126,121,133,132,128,143,142,139,151,148,156,160,158,166,166,165,173,167,165,181,166,162,180,160,158,171,155,153,162,162,161,171,161,160,169,161,160,169,161,160,169,161,160,169,158,156,166,160,158,167,156,155,162,153,152,160,152,151,158,146,143,152,136,136,139,127,128,121,116,116,103,102,99,80,75,68,34,36,31,0,25,20,0,46,40,0,44,34,0,55,43,7,64,46,21,60,41,16,41,24,0,30,12,0,73,66,27,80,74,35,63,54,16,60,50,12,56,48,7,51,44,0,51,44,0,51,44,0,58,49,9,58,49,11,60,51,7,61,54,7,50,43,0,48,40,0,68,58,17,75,64,35,69,58,29,80,69,40,83,73,43,88,80,50,102,93,70,114,109,102,136,130,128,139,130,130,139,133,132,130,121,121,114,107,97,126,117,108,126,117,108,126,117,108,126,117,108,130,122,113,121,116,105,109,105,94,77,73,49,79,70,40,69,61,30,70,60,31,74,63,35,70,63,29,70,64,22,82,79,60,95,92,83,119,114,103,121,116,105,117,113,102,107,102,92,105,100,89,121,114,109,128,122,117,130,123,119,130,123,119,134,128,130,138,134,142,143,142,151,146,143,152,148,147,155,158,156,165,165,162,172,166,165,173,167,166,175,165,165,180,158,158,171,160,158,167,160,158,167,155,153,161,156,155,162,153,152,160,155,153,161,153,152,160,155,153,161,152,151,158,152,151,158,146,143,152,138,138,141,126,127,119,114,114,102,100,97,79,68,61,16,31,25,0,31,25,0,41,35,0,46,35,0,61,49,16,58,44,17,56,44,11,41,24,0,27,10,0,75,66,29,79,69,31,74,64,27,69,60,20,49,40,0,51,44,0,50,43,0,68,60,12,58,49,9,64,55,15,55,48,2,58,50,5,51,44,0,56,49,2,73,63,22,77,66,36,79,68,38,84,75,41,92,80,50,95,88,58,105,95,74,117,116,108,138,130,126,146,139,138,142,136,134,139,133,132,122,114,105,122,114,105,127,119,109,123,116,107,130,122,113,136,128,122,126,119,114,113,107,102,122,112,102,84,80,56,75,70,44,73,68,38,84,77,46,92,84,66,95,89,70,142,141,134,141,134,133,109,105,97,102,97,83,112,107,95,109,105,94,112,107,95,117,112,107,130,123,119,134,128,123,136,130,126,143,138,139,151,147,155,156,155,162,161,160,167,165,162,171,167,166,175,169,167,176,166,165,173,152,151,158,148,147,156,153,152,161,151,148,158,151,148,156,148,147,155,151,148,156,151,148,156,152,151,158,151,148,156,152,151,158,146,143,152,146,143,152,139,139,142,134,134,138,126,127,119,116,116,103,94,92,73,51,48,0,27,27,0,29,24,0,35,27,0,68,50,16,63,50,17,64,50,22,49,36,1,40,25,0,29,15,0,79,68,40,83,73,44,74,64,30,66,56,20,58,50,5,58,50,4,54,46,0,60,51,5,58,50,5,55,48,2,56,48,7,66,56,16,35,29,0,58,50,4,68,58,17,77,66,36,77,66,38,87,75,48,94,83,58,97,88,69,95,92,77,123,119,112,143,134,138,152,143,153,152,146,147,147,141,142,133,126,121,113,105,95,119,112,107,128,121,116,130,121,121,126,116,116,132,122,122,107,97,97,132,122,126,147,141,139,139,134,123,95,84,75,92,80,70,117,116,108,151,148,142,158,155,160,152,147,158,142,134,141,114,109,102,100,97,77,116,113,94,117,113,102,119,114,103,126,121,113,132,126,121,142,136,138,151,147,152,156,155,162,162,161,171,171,167,185,176,173,191,175,173,186,173,171,187,167,166,178,126,127,119,138,139,130,142,142,142,139,139,136,134,134,132,139,133,132,139,133,132,139,133,132,138,132,127,139,133,128,139,138,132,139,138,134,138,136,133,134,132,133,136,133,134,133,132,126,119,114,103,87,84,56,38,34,0,29,25,0,30,24,0,54,43,0,68,55,20,63,46,17,60,48,11,46,35,0,31,17,0,29,15,0,75,66,25,63,54,16,61,51,15,54,44,4,56,49,4,54,46,1,55,48,1,63,55,9,58,50,5,58,50,5,64,56,11,56,49,4,54,46,0,51,44,0,63,54,16,83,75,46,74,69,40,88,83,54,95,87,61,109,103,84,94,92,73,127,122,114,139,133,134,155,147,156,155,147,153,151,142,148,141,134,136,130,123,119,108,100,95,133,126,121,134,126,126,126,116,116,128,119,119,100,92,92,119,109,109,132,122,122,134,128,127,147,138,138,146,136,139,142,136,138,148,146,147,156,153,158,156,153,158,148,141,147,136,130,126,113,109,92,107,102,88,121,116,105,123,119,108,134,128,123,147,141,139,153,147,148,158,155,160,166,165,173,171,171,182,182,182,199,186,186,201,182,182,199,176,173,191,171,169,181,153,152,160,143,143,141,128,130,121,109,109,92,102,103,82,93,88,61,84,83,55,82,80,51,80,77,54,77,74,50,77,73,49,94,88,70,97,93,82,119,113,108,127,121,119,127,126,117,119,116,97,80,77,41,27,21,0,35,29,0,38,31,0,56,50,5,60,54,9,64,55,17,55,44,0,30,20,0,35,21,0,27,12,0,50,43,0,51,44,0,55,48,1,60,51,7,54,46,1,55,48,2,56,49,4,58,50,5,51,44,0,55,48,2,60,51,7,54,46,0,50,43,0,63,54,12,74,64,27,84,77,48,82,77,50,84,80,56,95,92,68,100,97,79,100,97,79,116,112,97,152,142,142,147,139,146,153,146,152,160,152,161,147,139,148,141,134,136,132,122,122,127,117,117,141,132,132,142,133,133,138,128,128,102,93,93,122,113,113,132,122,122,128,122,121,128,122,121,128,122,121,123,122,119,139,133,132,142,136,134,139,133,132,138,132,130,130,123,122,136,132,123,119,114,107,130,123,119,146,139,134,153,152,148,156,153,155,162,155,165,165,160,171,171,169,181,178,178,194,186,191,205,194,199,212,192,192,208,180,176,194,165,162,172,151,151,151,126,127,117,100,100,82,93,87,68,93,80,60,92,75,56,89,77,56,80,75,46,80,77,44,75,70,44,75,68,36,66,56,20,55,46,9,56,50,11,73,69,36,93,88,64,105,100,77,49,44,0,29,22,0,35,29,0,54,46,0,60,54,11,64,58,16,49,43,0,38,30,0,35,27,0,41,27,0,34,20,0,60,51,7,58,50,5,61,54,7,51,44,0,54,46,1,54,46,1,61,54,9,49,41,0,55,48,2,51,44,0,54,46,1,55,48,2,46,38,0,63,54,16,79,69,31,80,73,41,77,73,43,84,80,54,99,94,70,103,100,80,99,95,77,114,109,95,138,130,126,151,143,146,153,146,152,161,153,162,161,153,162,152,143,153,146,138,143,112,102,105,141,132,132,147,138,138,143,134,134,107,97,97,133,123,123,138,128,128,133,127,126,128,122,121,127,121,119,130,122,117,127,119,114,128,121,116,128,121,116,130,123,122,134,128,127,143,138,136,148,141,147,156,148,158,165,156,166,155,152,160,165,161,169,167,165,172,169,165,175,173,172,185,185,181,199,195,192,210,197,194,211,189,186,204,175,172,189,155,153,161,123,123,121,92,92,75,88,89,68,84,82,61,89,83,64,89,83,64,89,83,64,92,87,63,92,87,60,88,83,60,89,84,58,87,82,55,80,77,44,58,50,5,51,46,1,66,60,21,69,63,24,29,22,0,41,35,0,41,35,0,58,50,4,60,54,11,55,49,7,43,36,0,48,40,0,43,35,0,46,31,0,36,22,0,69,61,16,61,54,9,58,50,5,51,44,0,50,43,0,54,46,1,55,48,2,43,35,0,60,51,7,58,50,4,58,49,9,55,48,2,46,38,0,68,58,21,79,69,31,83,75,44,84,77,48,82,77,50,102,95,77,100,97,77,102,99,80,113,107,89,134,127,122,143,138,136,153,147,148,160,152,158,161,153,162,160,152,161,173,166,175,155,146,148,113,103,103,148,139,139,151,141,143,119,105,109,142,128,133,155,141,148,151,141,143,146,138,133,138,128,128,128,121,116,128,121,116,132,123,119,133,121,117,132,123,119,141,133,128,151,141,147,160,151,156,162,155,166,167,160,171,171,162,173,176,169,180,173,166,176,180,172,182,178,173,187,185,180,197,192,187,205,189,185,201,180,175,189,165,162,175,142,141,138,100,95,82,89,92,69,93,94,73,95,93,73,97,94,74,105,102,82,107,102,79,107,102,79,109,107,88,113,108,94,114,109,95,109,107,88,100,97,77,89,84,55,73,66,27,51,44,0,41,34,0,38,30,0,41,34,0,63,56,11,60,54,11,63,56,17,44,38,0,51,44,0,51,41,0,48,36,0,44,30,0,41,27,0,60,51,7,55,48,2,55,48,1,49,41,0,55,48,1,51,44,0,58,50,4,54,46,0,55,48,1,49,41,0,54,46,1,49,41,0,50,43,0,63,54,12,84,75,38,79,70,41,80,75,49,84,79,60,103,97,79,109,103,87,95,89,75,114,108,94,128,119,119,142,136,138,152,146,147,161,153,160,166,156,172,173,165,180,165,156,167,173,166,176,146,136,139,136,127,127,161,152,155,128,114,122,151,136,143,161,152,158,160,148,160,155,146,148,153,143,147,155,141,148,161,147,155,162,147,160,162,147,160,160,151,156,161,152,155,162,155,161,162,155,165,169,161,172,172,165,175,176,169,180,180,172,182,181,173,185,180,172,182,181,172,187,186,181,199,185,180,197,182,178,195,173,169,180,156,153,158,122,121,113,109,105,97,121,113,107,122,117,107,130,126,114,146,141,130,138,132,127,122,117,109,119,114,107,114,109,95,108,105,87,107,103,84,112,107,93,109,105,92,107,100,82,83,75,46,48,36,0,31,22,0,36,25,0,60,51,7,68,58,21,73,63,25,64,58,20,49,40,2,60,50,10,61,50,7,49,38,0,48,34,0,48,34,0,54,46,0,49,41,0,51,46,0,41,35,0,50,43,0,49,41,0,61,54,7,63,55,9,48,40,0,64,56,7,44,36,0,51,44,0,56,49,4,60,50,10,83,74,36,75,68,36,89,82,51,89,80,58,107,102,79,105,99,80,107,100,83,113,107,93,134,127,122,146,138,143,147,143,152,156,153,161,172,165,175,173,166,176,173,166,175,186,178,187,169,161,167,109,100,103,143,134,138,123,113,123,148,138,148,169,158,169,171,160,172,169,158,169,172,161,172,167,156,167,169,158,169,172,161,173,172,161,173,172,161,173,171,160,171,171,162,172,173,166,176,173,169,180,176,172,182,181,172,187,185,175,191,185,176,187,185,175,191,186,176,192,186,176,195,189,180,199,181,176,194,169,165,175,153,146,152,116,112,103,102,95,82,77,68,46,61,56,30,89,88,60,130,128,100,68,66,38,79,77,46,100,99,70,119,116,97,121,116,105,114,109,102,87,82,68,89,87,66,83,80,48,58,51,10,35,27,0,35,27,0,63,55,10,64,63,20,63,60,21,66,60,17,64,58,16,51,44,0,61,54,9,64,54,10,56,46,2,48,40,0,27,20,0,49,41,0,48,41,0,41,35,0,49,43,0,56,50,0,56,49,2,56,49,4,48,40,0,46,38,0,43,35,0,54,46,0,49,41,0,51,44,0,63,54,16,89,79,49,79,68,40,97,87,58,92,82,56,103,97,79,102,95,77,102,95,79,122,116,102,132,122,122,148,141,147,155,152,160,160,156,165,165,156,166,167,160,169,160,152,158,171,162,172,173,165,171,156,147,153,113,103,109,130,119,130,161,151,161,175,165,175,176,166,178,175,165,175,176,166,176,180,165,178,178,162,176,180,165,178,181,166,180,181,166,180,181,166,180,181,166,180,181,166,180,176,169,180,180,172,182,182,173,189,185,175,191,186,176,192,185,175,191,186,176,192,186,176,192,187,178,194,176,173,191,166,165,173,147,139,146,132,126,121,123,116,109,94,88,69,75,74,46,61,60,29,73,70,38,80,79,50,69,68,36,95,93,69,87,83,63,75,74,43,93,92,63,93,89,66,64,63,30,49,49,0,38,38,0,34,29,0,77,68,27,74,66,31,63,60,21,58,55,16,66,63,24,50,49,2,54,46,0,63,55,9,64,56,11,58,48,4,48,40,0,38,30,0,48,40,0,40,34,0,41,34,0,49,41,0,51,44,0,64,56,11,58,50,5,54,46,0,49,41,0,31,24,0,55,48,1,54,46,0,50,43,0,68,58,21,89,79,49,77,66,38,97,87,61,87,77,55,102,95,77,109,103,87,109,103,87,126,126,113,128,127,123,151,147,152,155,152,160,158,155,162,162,155,165,172,165,173,152,143,151,169,166,173,176,166,178,165,153,165,132,121,132,128,117,128,161,151,161,178,167,178,176,169,180,180,169,181,180,169,181,175,167,178,175,167,178,176,169,180,176,169,180,180,169,181,178,167,180,176,169,180,178,167,180,178,171,181,178,171,181,185,176,187,185,175,191,186,176,192,186,176,192,186,176,192,186,176,192,189,180,195,178,173,191,167,160,171,138,128,134,128,119,119,133,127,122,139,133,128,123,119,112,79,75,56,79,75,51,82,79,58,89,87,68,130,126,114,139,133,128,105,102,82,60,56,17,66,60,15,43,41,0,36,36,0,34,29,0,66,60,17,66,63,27,68,60,25,77,74,35,60,56,17,56,54,15,46,44,0,48,41,0,64,55,15,63,54,12,60,50,10,58,50,4,49,41,0,56,49,0,44,36,0,51,44,0,49,41,0,56,48,10,61,51,11,55,48,1,44,36,0,44,36,0,44,36,0,49,41,0,60,51,5,48,40,0,70,61,24,79,68,38,89,79,50,92,80,55,94,82,61,102,93,74,107,95,83,121,109,94,123,123,112,136,134,132,147,147,151,151,151,153,155,152,160,155,147,156,160,152,161,158,151,160,167,158,173,165,160,173,158,155,162,139,136,141,123,121,126,160,152,161,176,169,178,176,169,180,173,166,176,176,166,178,175,167,178,175,167,178,175,167,178,175,167,178,175,167,178,175,167,178,176,169,180,176,169,180,176,169,180,178,171,181,181,173,185,181,172,187,182,173,192,181,172,191,186,176,192,189,180,195,186,176,195,178,169,185,166,158,167,141,127,132,130,114,112,122,121,114,126,123,121,123,122,119,133,127,126,133,128,121,132,127,119,136,130,126,130,123,119,114,109,99,84,83,51,44,43,0,49,43,0,40,31,0,36,36,0,49,44,0,70,63,29,64,56,22,69,63,24,75,69,30,54,48,5,63,56,15,54,48,5,51,46,4,70,61,21,73,63,25,60,50,12,50,41,1,55,46,5,50,43,0,54,46,0,50,43,0,60,50,10,69,60,22,60,51,5,54,46,0,49,41,0,46,38,0,49,41,0,48,40,0,54,46,0,51,43,2,82,73,35,77,66,36,82,74,43,83,75,46,93,88,61,100,94,77,107,99,89,126,117,108,130,126,117,132,130,127,143,141,142,152,148,151,146,142,151,143,141,148,147,143,152,153,151,155,165,156,162,162,155,165,155,152,160,155,152,156,97,94,99,160,152,161,169,165,178,171,166,180,172,165,175,169,161,172,166,158,169,166,158,169,166,158,169,166,158,169,169,161,172,173,166,176,175,167,178,176,169,180,176,169,180,176,169,180,181,173,185,182,175,186,185,175,194,186,176,192,187,178,194,186,176,192,182,173,189,175,166,181,166,158,167,139,130,133,132,116,113,126,113,109,123,112,108,121,113,108,119,112,107,121,113,108,119,112,105,116,112,103,113,108,100,94,89,66,61,58,20,50,46,0,46,38,0,41,34,0,41,35,0,60,50,12,54,48,2,55,50,2,68,63,15,49,48,1,50,49,5,58,56,12,54,51,9,54,48,5,79,73,30,64,55,17,61,51,15,60,50,12,56,48,10,44,36,0,38,30,0,49,41,0,70,61,21,51,43,2,51,44,0,54,46,0,55,48,0,46,38,0,49,41,0,49,41,0,55,48,1,61,51,11,84,75,41,77,68,34,77,69,38,75,68,38,92,83,54,107,97,79,112,103,94,121,113,103,130,126,114,130,123,119,133,132,128,142,141,138,136,134,132,147,143,148,142,139,143,155,152,153,156,153,158,153,151,158,155,152,156,147,143,152,84,82,89,152,143,151,162,160,167,165,160,171,162,158,169,165,156,167,158,151,161,158,151,161,161,153,165,169,161,172,171,161,176,175,166,181,178,169,185,181,172,187,180,172,182,176,169,180,180,171,186,186,176,195,189,180,199,189,180,199,187,178,194,186,176,192,180,171,189,173,165,182,166,158,169,143,134,134,139,123,122,138,128,128,123,114,114,113,105,99,113,102,93,116,105,95,114,108,92,112,105,87,99,94,70,84,80,50,60,56,17,61,55,10,41,34,0,48,40,0,70,61,21,56,50,5,51,48,0,38,34,0,43,38,0,48,46,0,58,56,10,70,69,22,50,49,2,46,44,0,79,73,30,61,51,15,64,55,17,69,60,22,55,46,9,40,34,0,40,34,0,60,51,2,50,43,0,54,46,0,50,43,0,54,46,0,48,40,0,46,38,0,51,44,0,49,41,0,56,49,2,73,63,22,80,70,36,74,64,30,80,69,40,79,68,40,89,82,51,99,94,70,108,102,83,116,109,95,130,122,113,130,123,119,128,127,121,128,127,123,133,132,128,134,133,130,139,138,134,146,143,141,146,142,147,147,143,148,142,139,143,139,136,143,79,73,74,139,132,138,148,146,151,152,148,156,151,147,155,152,143,153,153,146,155,156,153,161,160,155,166,167,162,176,176,172,189,175,172,189,176,173,191,176,173,191,175,172,189,175,173,186,178,175,195,182,180,200,189,185,201,195,186,205,192,187,205,185,180,197,182,173,192,175,166,185,167,156,169,151,136,138,147,132,133,148,136,133,148,139,142,142,133,133,136,128,123,116,108,103,102,95,79,94,88,69,88,83,60,80,75,49,77,74,41,68,61,16,50,43,0,55,48,2,69,60,20,49,44,0,31,31,0,40,36,0,38,35,0,54,51,4,51,50,4,56,55,9,49,48,1,30,29,0,69,63,21,70,60,30,73,63,29,63,54,12,60,50,10,44,38,0,55,48,0,56,49,4,48,40,0,56,49,4,58,49,9,54,46,0,50,43,0,51,44,0,44,36,0,49,41,0,56,49,2,73,63,22,79,69,35,70,61,27,74,66,31,83,75,44,92,83,54,97,93,66,103,97,79,113,107,89,126,114,102,119,114,107,122,121,113,121,119,113,122,121,117,134,133,130,138,136,133,138,136,133,141,138,139,141,139,136,133,132,128,128,127,123,73,70,64,116,114,108,136,133,138,142,141,148,156,155,162,158,160,167,155,153,161,155,153,161,162,161,171,173,171,187,178,175,192,185,181,199,167,166,178,175,172,189,181,178,195,180,176,194,180,176,197,182,180,200,197,194,214,219,215,238,208,206,228,191,189,211,185,175,194,178,169,187,169,156,173,155,141,148,156,142,147,162,148,151,158,148,152,156,147,151,155,146,148,152,138,142,143,134,138,139,130,130,132,123,119,122,114,105,103,97,79,77,69,38,56,48,12,64,55,17,56,49,2,30,25,0,38,35,0,35,31,0,43,40,0,58,56,9,50,49,2,61,60,12,46,44,0,48,46,0,61,55,12,73,61,31,80,69,40,66,56,22,69,60,25,54,44,7,63,55,10,41,35,0,43,36,0,55,48,1,61,51,11,43,35,0,49,41,0,48,40,0,46,38,0,48,40,0,70,63,17,74,64,24,74,63,34,69,60,25,80,73,38,87,79,48,93,84,55,93,83,58,99,94,70,108,102,83,109,103,87,113,105,95,112,112,99,109,109,97,112,109,102,113,112,105,117,116,109,122,116,112,126,119,114,123,117,113,112,105,100,117,112,107,69,63,58,128,127,121,162,160,167,173,173,186,189,189,201,180,180,192,165,162,172,152,151,158,158,156,165,166,165,173,172,171,182,172,171,182,175,173,186,187,185,201,185,181,201,182,180,200,181,178,195,187,185,201,226,224,244,255,255,255,244,243,255,215,214,235,187,181,204,176,167,186,171,161,176,158,141,153,162,147,160,166,155,166,167,158,165,169,160,166,165,155,161,166,152,160,156,147,151,152,142,146,143,134,138,139,127,123,127,116,103,94,84,60,73,63,29,61,51,15,40,31,0,36,30,0,38,35,0,30,27,0,49,46,0,38,38,0,51,50,2,51,50,4,49,48,1,63,56,11,44,38,0,73,61,31,83,74,40,75,64,35,69,60,25,56,48,10,54,46,0,41,35,0,50,44,0,60,51,7,58,50,5,49,41,0,61,54,9,49,41,0,54,46,1,60,50,10,75,66,29,75,64,35,69,60,25,82,70,43,84,77,48,84,80,50,93,88,61,92,87,60,97,93,69,105,99,80,103,97,80,103,97,80,105,99,82,102,95,79,105,94,82,108,97,84,109,103,89,107,107,92,113,108,97,123,119,112,116,116,103,134,134,119,97,97,84,158,156,165,182,180,200,187,186,208,192,192,211,192,192,211,173,173,189,138,139,142,139,139,136,146,146,146,151,151,151,175,175,178,169,169,172,172,171,178,169,167,176,169,166,182,173,171,187,178,175,192,182,180,197,192,189,210,194,191,211,197,194,214,187,181,204,185,175,194,171,162,172,162,146,155,162,152,162,171,162,173,172,165,175,175,167,178,176,167,182,172,162,178,169,158,171,162,152,162,156,147,153,142,133,136,123,113,103,89,80,55,88,77,48,55,46,9,40,31,0,35,29,0,41,38,0,44,41,0,36,34,0,41,41,0,51,51,0,58,51,7,46,44,0,51,50,4,51,50,4,64,58,16,77,68,34,73,61,31,70,60,30,58,49,11,49,41,0,54,46,0,68,60,12,58,50,5,51,44,0,48,40,0,51,44,0,50,43,0,55,48,2,70,61,21,68,58,21,73,61,31,75,64,36,89,79,54,94,82,61,92,79,58,100,92,69,103,94,75,108,102,83,102,95,77,105,99,82,105,99,82,105,99,82,102,95,79,102,92,75,109,99,89,112,107,95,123,119,108,132,126,121,138,136,130,141,138,142,130,128,122,121,119,113,161,160,169,186,186,205,194,194,212,195,195,214,194,194,212,186,186,205,158,160,162,114,114,112,102,102,89,103,103,88,123,126,117,171,172,162,102,103,92,99,100,88,130,132,122,142,143,136,151,151,147,161,160,167,172,171,182,178,176,189,178,175,192,175,172,189,173,169,186,160,155,166,155,143,155,165,161,169,171,162,173,151,142,153,176,169,180,178,169,185,173,169,186,172,162,181,169,161,172,155,147,156,146,136,139,109,102,95,92,82,56,75,66,29,63,55,10,34,27,0,40,34,0,44,41,0,36,34,0,29,25,0,25,25,0,48,48,0,66,61,10,55,49,7,69,68,21,49,48,1,48,46,0,73,61,31,75,64,35,77,68,34,49,41,0,60,51,7,54,46,0,48,40,0,61,54,9,51,44,0,49,41,0,54,46,1,51,44,0,58,50,5,68,60,15,61,51,15,77,68,34,77,69,35,83,79,51,82,77,54,92,87,63,102,95,79,114,109,95,114,109,95,116,113,94,116,113,94,107,103,84,94,92,73,95,89,73,107,100,87,113,105,95,126,121,113,133,132,126,139,138,134,142,141,138,147,143,148,130,128,121,130,127,132,160,156,173,189,189,208,195,195,214,200,200,219,201,201,220,204,204,221,192,192,208,167,167,180,153,151,158,126,123,121,117,116,108,121,116,105,112,108,89,103,100,82,88,84,64,97,94,75,128,123,113,142,136,134,147,143,146,155,153,161,161,160,167,155,153,161,148,147,155,141,139,147,146,138,147,165,156,166,167,158,173,143,136,147,171,166,176,173,169,182,175,166,185,172,162,178,166,158,167,160,151,156,142,130,127,103,93,77,75,69,30,54,46,0,46,40,0,31,25,0,36,30,0,38,31,0,41,35,0,38,31,0,40,36,0,50,46,0,51,48,0,56,55,11,60,58,11,54,51,5,51,50,4,61,51,11,73,63,29,70,61,27,40,31,0,64,56,11,60,51,5,56,49,0,48,40,0,43,36,0,54,46,0,54,44,4,58,49,9,60,50,10,61,51,11,74,64,30,82,70,41,84,80,50,80,75,49,83,79,51,95,89,70,109,103,89,117,113,102,122,117,107,123,119,108,122,117,107,114,109,99,102,97,83,102,95,79,108,97,84,114,107,97,130,126,117,139,133,128,143,138,139,141,138,139,147,146,142,113,112,108,134,132,136,162,160,176,192,191,212,201,200,221,204,204,221,205,205,224,204,204,221,200,200,219,194,194,212,185,181,201,160,158,166,147,147,147,142,136,134,130,126,117,117,113,105,109,105,92,103,99,84,112,107,95,121,117,99,122,117,107,122,121,113,121,119,112,117,116,108,116,114,108,117,116,113,141,138,142,156,153,161,162,158,172,139,134,148,169,167,180,172,169,186,169,165,178,166,161,172,162,158,169,158,148,155,126,117,112,92,79,58,63,54,12,58,50,1,30,24,0,29,22,0,34,27,0,38,31,0,38,31,0,34,27,0,38,31,0,43,36,0,55,48,0,60,51,7,55,49,4,60,54,9,44,38,0,56,49,4,58,49,11,73,63,25,54,46,1,56,49,2,54,46,0,46,38,0,44,38,0,41,35,0,50,43,0,68,58,17,68,58,21,63,54,16,63,54,16,69,60,25,83,73,44,83,79,51,84,80,54,83,79,51,99,93,74,105,99,84,113,108,97,127,122,114,127,122,114,127,122,114,119,114,107,114,109,95,107,100,87,89,83,69,83,79,55,103,100,80,123,119,105,130,126,117,133,127,126,102,97,83,139,133,134,133,126,134,153,151,167,187,187,206,199,199,217,201,205,224,200,204,221,199,197,221,197,195,217,194,192,217,187,187,206,173,172,185,165,165,176,160,155,169,152,148,153,139,133,132,116,109,105,105,100,87,103,100,80,97,94,74,94,92,70,97,94,74,97,94,74,99,94,80,112,107,99,119,113,108,130,123,122,151,142,152,158,153,165,141,136,147,167,166,175,171,167,185,167,166,175,162,161,171,155,152,160,143,136,130,114,103,92,70,61,27,54,46,0,38,31,0,31,25,0,29,22,0,29,22,0,36,30,0,40,34,0,34,27,0,34,27,0,36,30,0,49,41,0,55,48,2,60,51,7,66,58,12,56,49,4,56,49,4,64,56,11,63,55,10,51,44,0,54,46,0,43,35,0,48,40,0,38,30,0,49,41,0,54,46,0,68,58,17,70,61,24,60,50,12,64,55,17,70,61,27,80,69,40,82,70,43,82,77,48,92,87,60,97,92,73,109,103,87,112,107,93,121,116,108,127,121,116,126,119,114,127,121,116,130,128,122,134,133,127,127,126,122,117,116,108,88,84,61,70,69,36,82,77,48,87,80,61,94,88,70,122,114,105,109,100,100,142,134,143,175,176,182,185,189,200,192,195,215,195,201,220,199,197,221,194,192,217,192,191,215,186,186,205,181,178,199,169,169,185,160,158,167,151,148,156,138,134,139,121,119,116,105,105,93,100,97,77,93,89,69,94,92,70,97,94,74,103,100,80,114,109,95,123,119,112,123,117,116,128,122,121,141,134,133,147,146,153,156,155,162,161,160,167,161,160,169,160,158,167,155,153,161,151,147,152,141,133,127,94,83,58,55,48,2,48,40,0,38,31,0,31,25,0,34,27,0,49,43,0,35,29,0,38,31,0,36,30,0,34,27,0,38,31,0,43,36,0,61,51,11,68,58,21,51,43,5,55,46,9,54,44,7,49,41,0,64,56,10,56,49,2,48,40,0,50,43,0,44,36,0,43,35,0,36,30,0,58,50,4,68,60,12,58,49,11,70,61,24,77,68,30,73,63,29,82,70,41,82,70,43,92,82,56,94,84,63,102,93,74,102,95,77,109,105,92,117,113,105,122,117,109,123,117,113,130,123,122,136,136,133,147,147,143,147,147,143,147,143,146,133,132,126,103,99,75,75,61,34,64,50,27,68,54,27,84,74,46,69,58,43,88,77,61,117,112,107,130,128,126,152,148,153,169,167,176,182,186,206,185,187,208,185,185,204,181,181,200,175,175,194,167,167,182,162,161,173,155,153,166,147,143,152,136,133,134,123,122,114,113,112,103,109,105,92,105,102,83,108,105,84,113,109,92,119,114,103,126,121,113,128,122,117,130,123,119,133,127,126,139,136,138,143,141,142,142,142,146,142,142,146,143,141,146,143,141,142,132,130,127,117,105,100,64,54,24,46,38,0,29,22,0,27,21,0,38,31,0,40,34,0,43,36,0,41,35,0,43,36,0,38,31,0,44,38,0,36,30,0,44,38,0,44,35,0,73,63,25,73,63,25,48,38,1,61,51,15,51,44,0,44,36,0,43,35,0,55,48,0,44,36,0,44,36,0,40,31,0,48,41,0,73,63,22,44,36,0,56,49,4,61,54,9,66,56,16,68,58,24,82,73,38,94,84,60,95,89,70,100,94,75,100,94,75,109,103,84,114,109,95,121,116,105,126,121,109,136,130,126,139,133,132,147,147,147,151,151,153,151,148,156,148,146,151,134,133,130,121,114,100,74,64,43,93,80,63,105,93,75,126,113,95,73,60,40,66,54,34,84,75,50,97,84,64,105,92,77,109,95,88,109,102,97,119,109,113,133,127,128,152,146,147,160,156,158,161,160,167,162,161,171,161,160,169,158,156,165,151,151,153,138,136,133,122,121,117,116,116,103,114,109,99,113,108,94,112,107,93,116,112,100,126,121,113,123,119,112,121,116,108,122,117,109,127,122,114,132,126,121,134,128,123,132,126,121,127,121,116,114,109,102,100,95,69,58,55,20,29,31,0,34,34,0,35,30,0,31,25,0,41,35,0,46,38,0,46,38,0,44,38,0,36,30,0,41,35,0,35,29,0,40,34,0,44,38,0,51,44,0,49,41,0,68,60,15,63,54,16,56,48,10,68,60,15,50,43,0,48,40,0,44,36,0,38,30,0,48,40,0,48,40,0,69,60,20,61,54,9,40,34,0,61,54,9,51,44,0,63,54,12,70,61,24,87,75,46,92,87,63,100,97,77,105,100,87,109,105,94,114,108,103,126,119,114,128,127,121,130,128,122,138,136,133,142,139,141,147,143,146,152,148,153,152,148,156,147,143,148,130,127,128,116,109,105,117,113,99,103,99,88,92,80,64,103,92,74,99,84,77,139,122,128,108,95,93,82,70,55,68,51,34,88,73,56,103,88,74,107,89,80,105,88,82,103,89,82,94,88,70,102,99,80,127,126,119,151,147,155,147,142,153,141,138,142,123,122,116,114,113,105,119,114,100,117,113,99,109,107,88,107,103,84,113,108,97,117,113,102,108,103,89,103,99,84,99,95,77,102,99,80,102,99,80,100,97,77,94,92,68,87,83,60,70,66,36,41,40,0,25,25,0,22,25,0,30,30,0,24,20,0,36,31,0,46,40,0,61,54,4,55,48,0,40,34,0,38,31,0,41,35,0,38,31,0,38,31,0,43,36,0,49,41,0,51,44,0,66,56,16,68,58,21,60,50,12,56,49,2,60,51,5,44,36,0,46,38,0,48,40,0,40,31,0,54,48,0,56,49,2,50,43,0,43,35,0,60,51,7,54,46,0,56,48,7,77,68,34,87,75,46,99,89,64,105,100,77,112,108,89,121,116,108,127,121,116,133,132,128,134,133,130,143,142,139,146,142,147,151,147,152,152,148,153,148,146,151,148,146,151,146,142,147,117,116,113,132,130,123,132,130,122,126,121,113,100,94,80,92,77,63,83,69,55,109,95,97,166,152,160,176,162,171,134,122,119,103,93,83,82,66,48,79,64,38,88,69,44,88,69,50,89,69,44,83,64,40,84,69,50,82,66,48,77,61,46,82,66,50,83,70,54,80,68,50,84,73,51,87,82,58,92,84,66,100,94,75,107,100,82,97,92,73,87,80,61,84,75,54,79,69,44,73,68,38,74,69,40,60,58,25,50,56,5,36,36,0,15,15,0,25,21,0,25,21,0,24,20,0,27,22,0,20,20,0,51,51,0,50,46,0,61,55,1,40,34,0,38,30,0,44,38,0,48,41,0,41,35,0,43,36,0,44,38,0,50,43,0,61,51,11,61,51,11,74,64,27,61,51,15,56,49,2,48,40,0,40,31,0,49,41,0,50,43,0,51,44,0,58,50,5,50,41,1,54,44,4,69,60,20,50,43,0,54,46,0,68,58,17,69,60,20,88,79,44,94,89,63,105,99,82,113,107,93,122,117,109,130,123,122,139,133,134,142,139,141,143,141,146,148,146,151,148,146,151,147,143,148,138,134,139,136,136,139,116,116,119,136,136,136,147,147,147,138,136,133,130,128,126,122,121,113,107,102,88,69,58,43,82,68,56,119,107,102,143,128,141,161,146,158,152,138,142,128,116,112,117,105,100,105,94,84,89,75,68,88,75,58,77,63,35,68,55,20,63,50,15,73,58,30,73,58,30,69,55,27,68,54,25,69,61,31,74,69,43,87,83,60,99,95,77,114,105,87,113,107,88,95,92,68,87,82,55,73,69,30,55,50,2,36,31,0,20,20,0,20,20,0,22,17,0,21,16,0,24,20,0,24,20,0,25,21,0,35,30,0,34,31,0,51,50,4,54,51,5,54,46,1,40,31,0,49,41,0,58,50,1,44,36,0,36,30,0,46,40,0,61,54,7,50,43,0,51,44,0,64,55,15,69,60,22,66,56,20,60,51,7,49,41,0,46,38,0,48,40,0,49,41,0,50,43,0,60,51,7,51,44,0,60,51,7,56,49,4,40,30,0,64,55,15,50,43,0,60,51,5,73,63,22,88,80,46,97,88,66,108,102,83,119,113,99,126,121,113,138,132,127,141,139,136,142,139,141,147,143,146,147,143,146,142,142,142,122,122,126,138,136,143,153,152,160,153,152,160,151,148,156,146,142,147,136,134,132,130,128,126,127,126,119,87,84,77,84,79,61,89,80,58,105,99,82,119,107,102,128,116,112,117,109,103,113,105,99,112,99,94,112,99,95,126,113,109,122,109,107,107,100,87,95,89,73,83,73,44,74,63,34,70,56,29,80,73,41,93,83,58,103,97,80,128,121,112,133,126,121,127,119,109,113,105,95,92,87,63,58,55,20,30,29,0,20,20,0,22,22,0,25,25,0,15,15,0,24,24,0,21,21,0,22,22,0,27,22,0,31,27,0,22,17,0,49,44,0,36,35,0,58,56,10,49,40,0,48,40,0,49,41,0,54,46,0,44,36,0,49,43,0,49,43,0,56,49,2,55,48,2,51,44,0,58,49,9,60,50,12,60,50,12,56,49,4,41,34,0,48,40,0,50,43,0,50,43,0,49,41,0,49,41,0,43,35,0,58,50,1,44,36,0,48,40,0,44,36,0,40,31,0,38,30,0,54,46,0,73,63,25,83,75,46,94,84,63,107,95,80,116,112,97,132,127,116,139,133,128,143,138,133,130,128,126,122,116,112,126,126,126,156,155,162,160,158,166,160,158,166,160,158,166,156,155,162,153,152,160,146,143,152,136,136,136,121,117,119,94,93,89,100,95,88,99,94,80,89,83,64,89,77,56,93,79,55,95,83,63,95,87,68,100,89,77,109,94,92,123,107,103,117,100,97,112,97,87,102,89,73,97,83,60,75,64,40,87,77,51,97,92,73,117,114,95,132,126,121,134,130,122,122,119,100,89,88,56,54,50,11,30,31,0,21,24,0,20,20,0,29,29,0,29,29,0,22,22,0,25,21,0,24,20,0,24,20,0,27,22,0,38,34,0,36,31,0,22,17,0,46,41,0,58,54,2,50,46,0,50,46,0,60,55,7,60,55,7,58,50,4,54,46,0,51,44,0,49,41,0,63,55,9,64,56,11,68,60,12,66,58,12,63,54,12,68,58,17,56,49,2,56,49,2,51,44,0,50,43,0,54,46,0,54,46,0,56,49,4,58,50,4,56,49,2,44,36,0,41,34,0,29,21,0,24,17,0,30,24,0,40,34,0,50,43,0,70,64,22,82,74,43,93,83,61,103,97,80,114,109,95,123,119,108,123,117,113,128,127,123,148,146,147,155,155,158,156,158,165,160,161,167,161,162,169,161,162,169,161,162,171,160,161,169,156,155,165,148,146,151,136,133,138,95,94,92,99,97,92,113,108,97,97,94,74,89,87,66,87,77,58,83,70,54,84,73,55,89,75,61,93,80,63,92,75,56,88,73,54,87,75,48,74,63,34,70,61,36,88,79,54,103,94,73,114,103,88,114,108,89,99,93,74,68,64,31,46,44,0,29,27,0,25,24,0,16,20,0,24,27,0,34,29,0,30,30,0,24,24,0,31,27,0,27,22,0,22,17,0,27,22,0,36,31,0,30,25,0,29,24,0,40,35,0,46,41,0,51,50,4,50,49,2,43,41,0,56,55,7,58,54,5,46,38,0,58,50,4,56,49,2,56,49,2,66,58,12,64,56,11,75,66,25,66,56,20,63,54,16,68,58,21,61,54,9,55,48,1,49,41,0,55,48,0,46,38,0,61,51,11,61,51,11,74,66,20,38,30,0,36,29,0,22,15,0,22,15,0,21,15,0,25,20,0,35,29,0,30,24,0,43,36,0,63,55,10,74,63,34,87,77,51,103,97,79,113,105,95,133,128,121,142,141,138,153,151,155,156,156,160,158,160,166,161,162,169,165,166,173,169,167,176,172,171,182,167,167,180,169,169,185,165,166,173,153,152,160,107,107,109,107,100,99,102,100,93,95,95,80,84,82,58,93,88,61,99,89,68,99,87,66,92,79,58,82,69,49,79,68,43,70,60,31,64,54,25,74,63,35,93,83,61,99,89,68,102,94,64,61,54,22,51,46,1,34,29,0,21,16,0,25,21,0,25,21,0,24,20,0,24,24,0,35,35,0,43,38,0,21,21,0,21,21,0,27,24,0,35,30,0,35,30,0,43,38,0,29,29,0,30,30,0,30,30,0,36,36,0,55,54,7,49,48,4,43,41,0,66,64,17,56,55,9,50,44,0,58,50,5,56,49,4,55,48,2,63,55,10,73,64,20,61,51,15,80,70,34,84,75,38,79,69,35,73,63,29,73,63,22,60,50,10,36,30,0,48,40,0,60,50,16,61,51,11,50,43,0,29,21,0,24,16,0,21,16,0,22,17,0,17,12,0,27,22,0,27,22,0,40,34,0,38,31,0,40,34,0,46,40,0,60,54,0,60,51,5,82,73,38,109,100,82,132,123,119,138,136,133,142,142,139,152,152,155,158,156,165,165,162,171,165,162,172,167,169,176,171,171,186,172,172,185,172,172,187,172,172,187,171,171,186,134,134,151,138,139,147,147,148,152,122,123,116,108,108,95,92,88,68,87,83,60,84,80,56,87,77,51,82,74,44,87,79,48,89,82,50,93,84,55,100,88,68,88,77,49,55,46,11,41,35,0,25,20,0,20,15,0,15,10,0,21,16,0,27,22,0,24,20,0,31,27,0,30,25,0,38,34,0,34,29,0,27,27,0,21,21,0,40,40,0,40,40,0,49,44,0,27,22,0,38,34,0,35,35,0,34,34,0,36,36,0,49,48,0,48,46,0,48,46,0,50,49,2,61,60,12,55,49,4,56,49,4,58,50,4,56,48,7,70,61,24,70,61,24,70,61,24,70,61,27,79,75,43,84,82,58,95,93,74,94,84,60,63,58,29,48,41,0,66,58,11,64,56,11,46,38,0,41,35,0,36,29,0,22,15,0,24,20,0,20,15,0,22,17,0,21,16,0,29,24,0,40,34,0,43,36,0,44,38,0,46,40,0,46,40,0,51,44,0,60,50,10,75,68,38,103,97,79,123,119,112,134,134,132,146,146,146,148,148,152,155,155,158,162,161,171,165,166,173,169,169,185,172,172,187,172,172,187,171,171,186,172,172,187,136,136,148,151,151,166,169,169,181,161,162,171,151,151,151,136,134,132,128,123,116,119,114,100,112,107,93,108,105,87,112,105,88,100,94,75,93,84,55,66,56,20,35,27,0,30,24,0,24,20,0,20,15,0,21,16,0,25,21,0,27,22,0,24,20,0,24,20,0,34,29,0,31,27,0,44,40,0,29,24,0,25,25,0,49,49,0,34,34,0,11,11,0,24,20,0,30,25,0,35,35,0,31,31,0,36,36,0,30,30,0,35,34,0,55,54,7,48,46,0,49,48,1,51,50,4,48,41,0,48,40,0,60,51,5,50,41,1,60,50,12,68,58,21,74,64,27,80,70,36,87,79,49,79,75,51,107,102,88,128,123,116,108,103,93,70,63,17,46,38,0,44,38,0,51,46,0,36,30,0,41,35,0,22,15,0,29,24,0,21,16,0,24,20,0,25,21,0,25,21,0,38,31,0,44,36,0,49,41,0,54,46,0,54,46,0,55,48,1,58,50,5,56,49,4,68,60,15,93,84,50,114,114,102,130,128,126,141,134,133,147,141,142,152,148,153,158,156,165,162,162,175,166,166,181,166,166,181,166,166,181,167,167,180,136,136,148,146,146,161,169,169,185,165,165,176,156,158,165,151,151,151,143,143,143,134,133,130,133,127,122,127,122,114,112,105,92,88,84,49,30,30,0,27,27,0,31,27,0,27,22,0,30,25,0,25,21,0,29,22,0,22,15,0,27,20,0,29,21,0,30,22,0,38,30,0,31,24,0,27,22,0,29,24,0,40,35,0,29,24,0,31,27,0,15,10,0,29,24,0,40,35,0,43,38,0,38,34,0,41,36,0,44,40,0,54,51,4,56,55,9,54,51,5,61,60,12,50,49,2,50,43,0,54,46,1,54,46,1,55,46,5,56,48,10,73,63,25,73,63,29,79,68,43,95,87,61,102,95,79,108,100,92,132,130,127,116,114,108,56,48,7,41,35,0,51,46,0,46,40,0,34,27,0,34,27,0,29,21,0,21,12,0,25,17,0,21,12,0,27,20,0,29,22,0,31,25,0,46,38,0,51,44,0,54,46,0,55,48,1,56,49,4,60,51,7,61,54,9,68,58,17,63,54,12,73,66,24,89,88,60,108,103,93,123,117,113,139,133,134,148,142,143,151,152,158,153,155,162,153,155,162,153,155,162,155,156,165,123,126,133,134,134,151,155,156,165,155,156,165,152,153,160,151,148,156,142,142,139,134,134,132,128,127,121,108,103,89,61,61,24,27,27,0,21,21,0,25,25,0,35,35,0,30,30,0,30,25,0,30,24,0,25,20,0,20,11,0,25,17,0,34,25,0,35,27,0,31,24,0,40,31,0,46,38,0,41,34,0,29,24,0,27,22,0,25,21,0,25,21,0,22,22,0,30,30,0,31,31,0,29,24,0,41,36,0,44,40,0,41,40,0,51,50,4,51,50,4,43,41,0,48,46,0,46,40,0,46,40,0,55,48,2,58,50,5,54,46,1,61,51,11,75,66,31,80,68,48,97,93,69,116,113,93,123,119,108,119,113,108,119,117,112,58,49,11,60,51,5,44,38,0,36,30,0,36,30,0,35,29,0,22,15,0,20,11,0,20,11,0,24,16,0,29,22,0,22,16,0,38,31,0,51,44,0,56,49,2,60,51,5,56,49,4,63,55,10,63,54,12,66,56,20,74,64,27,68,58,21,66,56,20,64,55,15,70,63,17,84,75,38,102,99,75,113,108,94,123,126,117,134,134,132,136,136,133,138,138,138,139,139,142,119,117,126,122,123,132,141,142,148,143,142,151,141,141,143,133,133,136,133,132,128,121,119,112,94,92,68,46,41,0,34,25,0,24,16,0,38,31,0,38,34,0,27,22,0,22,22,0,27,20,0,25,17,0,31,24,0,12,5,0,29,21,0,31,24,0,36,29,0,34,25,0,56,49,0,35,29,0,34,25,0,21,16,0,22,17,0,21,16,0,29,24,0,35,30,0,35,35,0,41,41,0,38,38,0,44,40,0,36,31,0,49,48,0,49,48,1,46,44,0,48,46,0,50,49,2,46,44,0,55,54,7,54,46,1,56,49,4,55,48,2,61,54,9,66,56,22,88,79,54,99,94,70,109,107,87,122,117,107,122,116,112,119,113,108,56,48,7,46,38,0,36,30,0,41,35,0,40,34,0,34,27,0,24,17,0,21,15,0,25,17,0,30,22,0,40,34,0,41,35,0,48,40,0,56,49,4,60,50,10,61,51,15,63,54,16,64,55,17,69,60,22,66,56,20,70,61,24,68,58,21,63,54,16,60,50,12,58,49,11,58,49,9,58,51,7,64,58,16,75,73,40,92,84,66,107,100,87,113,108,94,121,116,102,119,113,108,133,127,122,136,130,128,136,130,128,123,117,119,119,113,112,105,99,80,61,58,20,29,22,0,29,22,0,27,20,0,31,24,0,35,27,0,25,17,0,29,21,0,29,21,0,24,16,0,25,17,0,25,17,0,24,16,0,21,12,0,21,15,0,36,30,0,50,44,0,41,35,0,34,27,0,27,20,0,27,22,0,21,21,0,30,30,0,27,27,0,27,27,0,38,38,0,41,41,0,40,40,0,38,34,0,64,63,20,60,58,11,49,48,1,49,48,1,51,50,4,54,51,5,49,48,1,46,44,0,51,50,4,50,49,1,56,50,5,61,51,11,75,66,31,87,79,49,89,84,58,103,100,80,114,109,99,119,114,103,112,107,95,54,46,0,41,35,0,34,27,0,35,29,0,35,29,0,38,31,0,29,22,0,21,15,0,35,27,0,49,41,0,36,30,0,48,41,0,54,46,0,60,51,7,64,55,17,70,61,24,75,66,31,79,68,38,82,70,41,77,68,34,73,63,29,68,58,21,63,54,16,63,54,16,61,51,15,60,50,10,55,48,2,49,41,0,41,35,0,36,31,0,40,35,0,54,48,5,73,63,22,89,79,49,92,80,50,93,82,51,82,70,41,63,54,12,48,38,0,30,25,0,34,29,0,31,25,0,30,24,0,31,25,0,35,27,0,27,20,0,31,24,0,34,25,0,36,29,0,25,17,0,22,15,0,31,24,0,25,17,0,27,21,0,34,27,0,30,24,0,41,35,0,30,24,0,31,25,0,29,22,0,24,20,0,35,35,0,27,27,0,31,31,0,40,40,0,29,29,0,35,35,0,43,43,0,44,44,0,70,68,29,51,50,2,51,50,2,48,46,0,48,46,0,58,56,9,50,49,1,49,48,1,63,61,15,61,60,12,58,56,12,61,51,15,74,64,27,79,70,36,87,82,51,92,88,68,92,88,68,107,102,92,105,100,89,40,34,0,41,35,0,49,43,0,34,27,0,38,31,0,34,27,0,25,20,0,24,17,0,30,22,0,38,30,0,44,36,0,54,46,0,60,50,10,68,58,21,75,66,29,75,69,30,74,66,35,77,69,40,84,80,50,83,79,51,82,77,50,80,73,41,75,64,35,75,66,29,68,58,21,66,56,20,63,54,12,49,41,0,35,29,0,30,24,0,34,27,0,31,25,0,27,21,0,29,22,0,31,25,0,29,22,0,29,22,0,25,20,0,34,27,0,34,27,0,35,29,0,24,17,0,29,22,0,44,38,0,44,36,0,24,16,0,20,11,0,40,31,0,22,15,0,24,16,0,30,22,0,30,22,0,35,27,0,16,10,0,41,35,0,30,24,0,17,11,0,20,12,0,30,24,0,34,27,0,25,22,0,38,34,0,41,36,0,46,41,0,40,35,0,38,35,0,43,40,0,41,38,0,48,43,0,61,55,12,51,50,4,48,46,0,50,49,2,63,61,17,58,56,9,50,46,0,55,49,4,64,58,16,63,61,17,58,55,16,64,61,22,69,66,27,77,69,35,79,74,44,82,77,50,77,73,46,97,92,74,108,102,84,29,22,0,50,44,0,41,34,0,43,35,0,31,25,0,22,16,0,36,30,0,24,17,0,36,29,0,40,31,0,55,48,0,66,56,16,64,55,17,73,63,29,79,69,35,77,69,35,79,70,40,87,79,49,84,80,50,83,79,51,82,77,50,77,73,46,74,69,40,75,68,36,73,61,31,69,60,25,56,49,4,49,41,0,38,30,0,30,24,0,34,27,0,31,25,0,31,25,0,21,15,0,17,11,0,27,21,0,30,24,0,30,24,0,30,24,0,35,29,0,30,24,0,35,29,0,31,25,0,27,21,0,29,21,0,30,22,0,30,22,0,34,25,0,35,27,0,27,20,0,21,12,0,27,20,0,22,15,0,27,21,0,31,25,0,21,15,0,20,12,0,34,27,0,54,48,0,27,21,0,34,27,0,48,43,0,38,38,0,43,43,0,35,35,0,36,36,0,38,35,0,38,34,0,60,55,4,50,46,0,49,48,0,48,46,0,44,43,0,66,60,17,51,48,0,49,44,0,56,51,4,69,63,21,63,61,17,61,58,20,61,58,20,75,73,36,75,73,36,69,66,34,79,74,48,74,69,43,97,92,74,109,103,87,38,31,0,49,43,0,43,35,0,34,25,0,27,21,0,30,24,0,35,29,0,36,30,0,38,30,0,41,34,0,49,41,0,68,58,17,66,56,20,75,66,31,79,69,35,79,68,38,74,63,35,87,75,48,87,79,49,82,77,50,83,79,51,80,75,49,75,70,44,74,66,36,79,68,40,70,60,30,60,50,10,50,43,0,40,31,0,36,30,0,41,35,0,41,35,0,31,25,0,21,15,0,17,11,0,34,27,0,36,30,0,43,36,0,43,36,0,38,31,0,38,31,0,24,17,0,24,17,0,22,16,0,29,21,0,27,20,0,31,24,0,30,22,0,34,25,0,24,16,0,25,17,0,25,17,0,21,12,0,22,15,0,30,22,0,24,16,0,24,16,0,29,22,0,51,48,0,34,29,0,43,36,0,44,40,0,36,36,0,46,46,0,38,38,0,41,41,0,38,38,0,35,35,0,54,49,0,54,49,1,54,51,4,60,58,11,48,46,0,70,69,22,55,54,5,56,51,4,49,44,0,68,61,20,54,48,5,63,56,15,74,68,29,73,64,35,66,63,24,83,80,44,95,88,56,74,66,31,82,77,48,63,60,24,43,36,0,48,41,0,34,27,0,29,22,0,25,20,0,27,21,0,38,31,0,46,40,0,48,40,0,50,43,0,60,51,5,68,58,17,73,63,22,77,74,38,79,74,48,75,70,44,80,75,49,80,75,49,82,77,50,80,75,49,84,80,54,83,79,51,79,74,48,82,74,44,80,69,40,73,61,31,64,55,15,49,41,0,38,30,0,40,31,0,40,34,0,36,30,0,30,24,0,24,17,0,21,15,0,25,20,0,38,31,0,50,44,0,49,43,0,41,34,0,24,16,0,25,17,0,22,15,0,25,20,0,29,22,0,31,24,0,27,20,0,35,27,0,34,25,0,34,25,0,21,12,0,24,16,0,43,35,0,31,24,0,25,17,0,17,10,0,12,5,0,20,11,0,43,36,0,41,35,0,34,25,0,54,46,0,44,40,0,43,43,0,38,38,0,44,44,0,41,41,0,38,36,0,54,51,5,50,49,1,50,49,1,63,61,15,60,58,11,58,56,10,46,44,0,51,50,4,56,54,15,64,61,25,49,48,4,68,66,22,61,60,16,77,69,40,55,51,12,56,55,11,58,56,10,50,49,2,49,49,0,46,44,0,48,41,0,46,40,0,27,21,0,34,27,0,29,22,0,36,30,0,31,25,0,36,30,0,51,44,0,58,50,4,66,56,16,74,64,30,77,68,34,82,79,46,92,87,56,82,77,50,83,79,51,88,83,56,93,88,61,92,87,63,99,89,68,92,87,60,95,92,64,93,84,55,88,77,48,70,60,30,61,51,15,55,48,1,55,48,1,55,48,1,48,40,0,36,30,0,38,31,0,25,20,0,21,15,0,36,30,0,48,41,0,49,43,0,35,29,0,31,24,0,17,10,0,21,12,0,21,12,0,38,30,0,27,20,0,27,20,0,34,25,0,40,31,0,41,34,0,30,22,0,25,17,0,24,16,0,25,17,0,24,16,0,34,27,0,34,25,0,21,12,0,30,24,0,31,25,0,38,31,0,58,50,4,44,36,0,51,48,0,46,41,0,40,35,0,43,38,0,38,36,0,63,61,15,58,56,12,55,54,7,64,63,16,56,55,9,61,60,12,51,50,4,58,56,10,63,61,15,66,63,24,61,58,20,64,63,20,63,61,17,63,61,17,69,61,30,49,46,7,55,54,10,44,43,0,46,44,0,50,51,4,74,74,36,36,30,0,27,21,0,35,29,0,29,22,0,30,24,0,40,34,0,40,34,0,31,25,0,54,46,1,73,63,25,69,61,27,82,74,43,73,64,35,89,84,58,94,89,63,97,93,69,102,95,77,105,99,80,107,102,79,103,99,75,97,93,69,100,95,73,99,93,74,100,95,73,80,73,43,79,68,40,77,68,34,66,56,16,56,49,4,46,38,0,46,38,0,36,30,0,27,21,0,15,9,0,12,7,0,34,27,0,34,27,0,30,24,0,24,16,0,21,12,0,30,22,0,35,27,0,44,36,0,69,61,11,41,34,0,36,29,0,22,15,0,36,29,0,56,49,0,38,30,0,15,7,0,21,12,0,21,12,0,17,10,0,20,11,0,24,16,0,22,15,0,36,30,0,31,25,0,40,34,0,55,48,1,50,43,0,58,54,5,55,54,7,51,50,4,35,34,0,40,38,0,75,73,34,55,49,7,66,60,17,50,49,2,58,56,10,61,60,12,46,44,0,68,66,20,58,56,10,58,56,12,49,48,4,61,60,16,64,58,16,79,73,30,66,60,21,58,51,12,46,44,1,56,55,11,66,63,27,84,87,61,116,116,103,35,29,0,30,24,0,35,29,0,27,21,0,29,25,0,36,34,0,44,38,0,50,44,0,66,58,12,79,69,31,80,73,43,88,79,54,92,82,63,97,92,73,102,99,79,112,108,89,114,109,102,117,113,102,114,109,99,114,109,95,117,112,94,109,103,84,109,103,84,94,88,69,83,79,55,82,77,50,80,69,41,66,56,22,54,46,1,46,38,0,43,35,0,36,30,0,35,29,0,29,22,0,25,20,0,25,20,0,29,22,0,22,16,0,20,11,0,29,21,0,44,36,0,35,27,0,44,36,0,43,35,0,41,34,0,41,34,0,49,41,0,66,58,9,36,29,0,17,10,0,17,10,0,21,12,0,22,15,0,25,17,0,22,15,0,27,20,0,22,15,0,24,16,0,34,27,0,36,29,0,58,50,4,50,43,0,50,46,0,50,49,2,44,43,0,48,46,0,51,50,7,58,55,16,50,48,9,73,66,24,63,61,15,55,54,7,56,55,9,66,64,21,60,58,15,50,49,5,64,58,16,56,50,9,55,49,7,64,58,16,79,73,34,64,58,20,64,58,16,73,69,36,97,92,74,117,109,100,138,132,127,141,139,133,30,24,0,34,27,0,29,22,0,31,25,0,29,22,0,40,34,0,46,38,0,46,38,0,68,58,21,84,74,44,87,77,51,93,88,64,100,94,75,103,100,82,113,109,92,122,117,107,130,123,119,128,122,117,134,128,123,128,123,116,126,121,109,116,109,95,108,102,84,102,95,77,83,79,51,69,61,30,56,48,12,63,54,16,56,49,4,48,40,0,34,25,0,31,25,0,35,29,0,29,22,0,30,24,0,27,21,0,35,29,0,36,30,0,48,41,0,34,27,0,31,25,0,41,35,0,48,41,0,49,41,0,43,36,0,48,41,0,74,66,20,48,40,0,30,22,0,17,10,0,31,24,0,16,9,0,20,11,0,21,12,0,20,11,0,31,24,0,29,21,0,22,15,0,41,34,0,49,41,0,49,41,0,46,38,0,51,48,0,54,51,5,49,48,1,55,54,7,61,60,16,61,58,20,58,55,16,68,64,29,68,66,22,46,44,0,55,54,10,60,56,17,51,49,10,60,58,15,66,60,17,55,49,7,60,54,11,64,63,20,68,64,25,69,61,30,82,74,44,105,95,77,126,117,112,141,132,134,146,142,147,146,146,148,25,20,0,36,30,0,29,22,0,24,17,0,31,25,0,36,30,0,48,40,0,55,48,1,68,58,21,83,75,44,94,84,60,99,93,74,108,102,83,114,108,94,121,114,100,128,121,114,132,126,127,139,133,134,134,128,127,132,126,121,123,117,113,117,113,99,99,95,77,82,80,51,51,49,12,69,66,27,66,60,21,68,58,17,41,34,0,38,30,0,40,31,0,40,31,0,35,29,0,36,30,0,35,29,0,34,27,0,41,35,0,49,43,0,27,21,0,25,20,0,36,30,0,50,44,0,51,46,0,35,29,0,31,25,0,44,38,0,41,34,0,29,22,0,22,16,0,22,15,0,25,17,0,29,21,0,16,9,0,21,12,0,34,25,0,38,30,0,35,27,0,31,24,0,46,38,0,43,35,0,49,41,0,49,41,0,46,41,0,46,41,0,63,61,17,66,63,24,61,60,16,73,66,24,74,68,29,75,73,36,54,51,9,50,49,2,44,43,0,73,69,30,68,64,29,66,63,24,68,64,25,54,50,11,56,54,15,61,58,20,58,55,16,74,70,38,114,109,87,128,123,109,130,123,119,141,139,133,136,136,136,166,166,169,29,22,0,29,22,0,34,27,0,35,29,0,38,31,0,38,31,0,50,43,0,60,51,7,66,56,16,87,79,48,97,93,66,99,93,74,105,99,82,117,107,94,121,109,97,121,113,103,139,133,132,138,132,130,133,127,126,117,112,107,116,112,103,102,99,80,87,84,56,77,75,44,73,69,34,60,56,17,63,56,17,51,43,2,44,35,0,29,21,0,29,21,0,24,16,0,29,21,0,30,22,0,29,21,0,54,46,0,43,35,0,27,20,0,21,12,0,22,15,0,36,30,0,31,25,0,41,35,0,43,36,0,40,34,0,43,35,0,40,31,0,29,22,0,27,21,0,27,20,0,29,21,0,22,15,0,20,11,0,22,15,0,34,25,0,41,34,0,31,24,0,31,24,0,49,41,0,49,41,0,60,51,2,54,46,0,48,43,0,48,43,0,70,69,25,77,74,35,63,61,17,60,58,15,74,70,31,80,77,38,58,56,10,55,54,7,69,68,24,63,60,21,64,61,25,68,64,25,68,64,25,58,55,16,58,55,16,61,58,20,60,56,17,66,63,27,69,68,40,73,69,49,99,99,83,128,127,121,142,139,143,119,116,121,24,17,0,35,29,0,34,27,0,30,24,0,35,29,0,40,34,0,49,43,0,61,54,9,64,55,15,88,79,44,99,89,68,97,87,70,114,103,88,108,102,88,109,103,89,119,114,107,134,128,123,134,128,123,116,112,103,94,89,79,97,94,75,92,89,61,83,82,50,68,68,30,66,64,21,56,50,5,44,38,0,41,35,0,41,35,0,27,20,0,35,27,0,34,25,0,35,29,0,16,10,0,27,21,0,48,40,0,31,24,0,30,22,0,24,16,0,27,20,0,21,12,0,30,24,0,31,25,0,35,29,0,34,27,0,40,31,0,43,35,0,30,22,0,44,36,0,27,20,0,17,10,0,21,12,0,36,29,0,30,22,0,49,41,0,34,25,0,35,27,0,46,38,0,55,48,0,56,49,0,66,58,9,51,44,0,50,46,0,55,50,2,61,58,20,64,61,25,61,58,20,60,56,17,69,66,27,63,61,17,58,56,12,60,58,15,64,63,20,74,66,31,79,75,40,66,63,24,56,55,11,56,55,11,66,63,30,68,64,31,74,69,40,75,73,40,64,63,31,73,70,40,92,89,61,94,92,68,88,84,66,56,51,44,30,24,0,25,20,0,30,24,0,36,30,0,41,35,0,36,30,0,49,43,0,58,50,4,60,51,7,80,73,43,97,93,66,100,94,75,112,105,88,116,105,95,121,113,103,126,119,114,134,128,123,126,119,114,116,112,100,107,103,84,89,88,56,74,73,41,89,84,55,69,66,30,60,54,9,48,41,0,43,35,0,31,25,0,22,16,0,21,12,0,40,31,0,34,27,0,34,27,0,34,27,0,30,22,0,38,30,0,46,38,0,29,21,0,29,21,0,27,20,0,27,20,0,30,22,0,35,27,0,43,35,0,40,31,0,43,35,0,27,20,0,40,31,0,29,21,0,30,22,0,15,7,0,17,10,0,24,16,0,41,34,0,46,38,0,35,27,0,44,36,0,36,29,0,50,43,0,58,50,4,56,49,2,46,38,0,36,31,0,61,60,16,66,63,27,51,50,7,55,54,10,77,74,38,60,56,17,66,60,21,58,51,12,56,54,15,68,64,25,60,58,15,63,60,21,64,61,22,64,58,20,60,54,15,74,66,35,77,73,43,80,75,46,89,84,61,92,88,64,116,113,89,102,99,75,68,64,44,24,25,12,0,0,0,25,17,0,24,16,0,30,24,0,34,27,0,41,35,0,41,35,0,41,35,0,61,54,7,56,49,4,74,68,29,88,84,51,93,92,63,102,100,73,107,103,84,116,112,97,116,112,103,126,119,114,119,114,107,109,105,92,99,97,69,68,66,35,83,75,46,84,74,46,64,55,21,51,44,0,44,36,0,31,24,0,25,17,0,30,22,0,29,21,0,20,11,0,31,24,0,31,24,0,36,29,0,30,22,0,46,38,0,43,35,0,36,29,0,43,35,0,38,30,0,27,20,0,24,16,0,43,35,0,34,25,0,44,36,0,34,25,0,36,29,0,29,21,0,36,29,0,24,20,0,16,11,0,12,7,0,21,12,0,35,29,0,41,35,0,44,36,0,38,30,0,49,41,0,63,55,10,58,50,5,54,46,0,43,35,0,55,50,2,66,63,24,61,60,16,43,41,0,63,56,17,69,63,24,68,58,21,50,43,0,48,40,0,64,58,16,64,61,22,66,63,24,66,63,24,66,63,24,74,66,35,73,64,35,74,69,40,80,75,46,105,95,70,93,87,68,123,117,103,121,116,105,108,103,95,56,50,46,0,0,0,0,0,0,27,20,0,31,24,0,46,38,0,38,31,0,36,30,0,38,31,0,49,43,0,55,48,1,51,43,2,74,68,29,75,73,36,89,88,56,84,82,58,105,102,82,107,102,88,117,113,102,119,114,103,108,103,93,112,108,89,77,74,50,70,66,43,75,66,31,69,60,25,56,48,7,51,44,0,29,22,0,21,12,0,20,11,0,24,20,0,5,4,0,10,9,0,24,20,0,29,22,0,34,27,0,41,34,0,50,43,0,55,48,0,73,64,15,36,29,0,36,29,0,43,35,0,54,46,0,36,29,0,43,35,0,38,30,0,27,20,0,30,22,0,35,27,0,31,24,0,15,10,0,10,5,0,22,17,0,35,30,0,44,40,0,49,44,0,43,35,0,40,31,0,41,34,0,66,56,20,66,58,12,68,60,12,50,43,0,49,44,0,61,55,12,48,41,0,48,41,0,60,54,11,60,54,15,64,55,15,41,34,0,51,44,0,58,50,4,68,66,22,75,73,34,66,63,24,61,58,20,80,73,41,79,70,41,89,84,61,102,95,77,114,108,94,107,99,89,102,94,88,84,79,77,27,24,25,0,0,0,0,0,0,0,0,0,0,0,0,16,10,0,35,30,0,46,41,0,36,30,0,44,38,0,44,38,0,54,46,0,56,48,7,66,63,24,69,66,30,83,79,49,87,84,56,100,97,77,108,103,89,102,97,83,113,108,97,108,103,89,84,82,58,66,64,36,68,64,29,63,60,21,56,50,11,54,48,2,41,35,0,24,20,0,21,12,0,21,12,0,17,12,0,12,11,0,15,12,0,31,31,0,35,35,0,31,27,0,22,16,0,40,31,0,51,44,0,44,38,0,36,30,0,41,34,0,40,31,0,27,20,0,34,25,0,36,29,0,36,29,0,25,17,0,34,25,0,16,11,0,17,12,0,17,10,0,17,10,0,25,25,0,24,24,0,43,43,0,46,41,0,46,38,0,44,36,0,46,38,0,68,58,17,66,58,12,43,35,0,44,36,0,63,58,10,58,51,7,43,38,0,48,41,0,64,58,12,61,55,12,54,44,7,50,41,1,58,50,4,56,50,9,80,77,38,69,66,27,61,58,20,63,60,21,79,70,40,83,75,46,84,80,56,102,95,79,116,108,102,68,61,56,40,41,34,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,22,22,0,35,30,0,44,40,0,54,48,2,60,50,10,56,54,15,66,63,24,66,61,31,92,87,60,88,84,61,99,95,73,97,94,74,107,103,84,95,93,73,82,80,49,70,70,34,70,68,29,58,55,16,58,51,10,43,38,0,35,29,0,29,22,0,30,22,0,12,5,0,11,7,0,24,20,0,29,24,0,21,21,0,29,29,0,25,25,0,24,21,0,43,38,0,61,54,9,56,49,2,51,44,0,44,36,0,25,17,0,24,17,0,30,24,0,35,29,0,31,25,0,29,21,0,22,15,0,16,11,0,17,12,0,16,11,0,29,21,0,30,25,0,41,36,0,44,36,0,56,49,0,48,40,0,49,41,0,48,40,0,51,44,0,50,43,0,44,36,0,60,51,7,56,50,5,50,44,0,56,51,4,54,49,1,50,46,0,49,44,0,49,41,0,50,43,0,54,44,7,66,60,21,66,63,27,68,64,25,56,54,15,55,51,16,70,66,36,74,69,43,70,68,48,60,60,48,29,27,21,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,11,0,22,21,0,41,38,5,63,55,24,64,56,22,69,64,38,83,79,51,89,84,58,94,89,63,92,87,60,94,89,63,80,75,51,73,68,38,60,56,21,49,46,7,56,50,5,56,51,4,43,38,0,17,12,0,25,21,0,22,17,0,17,12,0,20,17,0,31,30,0,25,21,0,30,25,0,24,24,0,22,22,0,31,31,0,46,44,0,49,43,0,44,36,0,40,31,0,25,21,0,11,7,0,11,11,0,29,29,0,20,15,0,22,17,0,31,24,0,36,29,0,16,11,0,20,15,0,24,20,0,30,25,0,43,35,0,46,38,0,49,41,0,36,29,0,54,46,0,60,51,7,51,44,0,60,51,5,41,34,0,55,48,1,51,44,0,56,50,9,51,46,4,50,49,2,54,51,5,48,43,0,49,44,0,49,44,0,51,48,0,51,50,7,66,63,27,64,56,22,60,56,21,41,41,4,49,48,20,36,31,17,17,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,2,0,21,15,0,34,27,9,46,40,21,56,50,31,54,49,25,63,54,31,61,51,30,50,41,20,54,44,22,46,36,11,46,38,7,38,31,0,43,36,0,24,22,0,20,11,0,20,12,0,4,4,0,9,9,0,7,7,0,16,15,0,21,16,0,20,12,0,24,20,0,24,20,0,30,29,0,49,48,4,38,36,0,36,31,0,22,15,0,7,4,0,2,2,0,20,20,0,16,15,0,20,15,0,20,15,0,15,9,0,16,10,0,17,12,0,17,11,0,31,30,0,41,40,0,46,40,0,35,25,0,46,36,0,44,35,0,41,31,0,40,30,0,44,35,0,46,36,0,44,35,0,49,40,5,44,35,1,40,31,0,31,25,0,35,29,0,30,27,0,29,25,0,22,20,0,24,22,0,20,17,0,20,16,0,20,16,0,15,10,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let timer;
+
+    function startLoop(speedMs = 35) {
+      if (timer) clearInterval(timer);
+      const cellW = 7.5, cellH = 11.5;
+      const logicalW = Math.floor(COLS * cellW);
+      const logicalH = Math.floor(ROWS * cellH);
+      const dpr = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+
+      canvas.width = logicalW * dpr;
+      canvas.height = logicalH * dpr;
+      canvas.style.aspectRatio = logicalW + ' / ' + logicalH;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, logicalW, logicalH);
+      ctx.font = 'bold 11px "Courier New", monospace';
+      ctx.textBaseline = 'top';
+
+      const word = 'baba';
+      let charIdx = 0, y = 0;
+
+      timer = setInterval(() => {
+        if (y >= ROWS) {
+          clearInterval(timer);
+          return;
+        }
+        if (y > 0) {
+          const prevY = y - 1;
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, prevY * cellH, logicalW, cellH);
+          let prevChar = prevY * COLS;
+          for (let x = 0; x < COLS; x++) {
+            const i = (prevY * COLS + x) * 3;
+            const r = PIXELS[i], g = PIXELS[i+1], b = PIXELS[i+2];
+            const ch = word[prevChar++ % word.length];
+            if (r + g + b > 60) {
+              ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
+              ctx.fillText(ch, x * cellW, prevY * cellH);
+            }
+          }
+        }
+        for (let x = 0; x < COLS; x++) {
+          const i = (y * COLS + x) * 3;
+          const r = PIXELS[i], g = PIXELS[i+1], b = PIXELS[i+2];
+          const ch = word[charIdx++ % word.length];
+          if (r + g + b > 60) {
+            ctx.fillStyle = '#ffb6c1';
+            ctx.fillText(ch, x * cellW, y * cellH);
+          }
+        }
+        y++;
+      }, speedMs);
+    }
+  </script>
+</body>
+</html>
